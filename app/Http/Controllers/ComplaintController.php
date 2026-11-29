@@ -13,7 +13,7 @@ class ComplaintController extends Controller
 {
     public function index(Request $request)
     {
-        $complaints = Complaint::with('user') #To show the complaint in order with the latest first and with the name of the user
+        $complaints = Complaint::with(['user', 'attachments']) #To show the complaint in order with the latest first and with the name of the user
             ->visibleTo($request->user())
             ->latest()
             ->get();

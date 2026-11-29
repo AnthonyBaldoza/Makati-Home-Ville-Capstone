@@ -1,16 +1,19 @@
 @extends('layouts.app')
 @section('title', 'Reservations')
 @section('content')
-    <div class="card">
+    <div class="page-head">
         <h1>Facility Reservations</h1>
-        <a class="btn" href="{{ route('reservations.create') }}">Reserve a facility</a>
-        <a class="btn btn-outline" href="{{ route('reservations.calendar') }}">View calendar</a>
+        <div class="actions">
+            <a class="btn" href="{{ route('reservations.create') }}">Reserve a facility</a>
+            <a class="btn btn-outline" href="{{ route('reservations.calendar') }}">View calendar</a>
+        </div>
     </div>
 
     @if ($errors->any())
         <p class="error">{{ $errors->first() }}</p>
     @endif
 
+    <div class="table-wrap">
     <table>
         <thead>
             <tr>
@@ -35,7 +38,7 @@
                         {{ \Carbon\Carbon::parse($reservation->end_time)->format('g:i A') }}
                     </td>
                     <td>{{ $reservation->purpose }}</td>
-                    <td><span class="badge">{{ $reservation->status }}</span></td>
+                    <td><span class="status {{ ['Pending' => 's-pending', 'Approved' => 's-done', 'Declined' => 's-declined'][$reservation->status] ?? '' }}">{{ $reservation->status }}</span></td>
                     <td>
                         @if (in_array(auth()->user()->role->name, ['Facility Staff', 'HOA Admin']) && $reservation->status === 'Pending')
                             <a href="{{ route('reservations.calendar') }}" class="btn">Review sa calendar</a>
@@ -49,4 +52,5 @@
             @endforelse
         </tbody>
     </table>
+    </div>
 @endsection

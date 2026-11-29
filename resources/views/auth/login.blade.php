@@ -1,10 +1,10 @@
 
 @extends('layouts.app')
 @section('title', 'Login | Makati Home Ville')
+@section('bare', '1')
 
 @section('content')
-    <div class="card auth">
-        <h1>Login</h1>
+    <x-auth-shell title="Welcome back" subtitle="Log in to your Makati Home Ville account.">
 
         @if (session('status'))
             <div class="flash">{{ session('status') }}</div>
@@ -47,6 +47,6 @@
         </form>
 
         <p><a href="{{ route('password.request') }}">Forgot password?</a></p>
-        <p><a href="{{ route('register') }}">Create an account</a></p>
-    </div>
+        <p>New resident? <a href="{{ route('register') }}">Create an account</a></p>
+    </x-auth-shell>
 @endsection

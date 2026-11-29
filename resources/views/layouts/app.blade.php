@@ -104,40 +104,51 @@
         })();
     </script>
 @else
-    <header class="topbar">
-        <div class="topbar-inner">
-            <a class="brand" href="/">Makati Home Ville</a>
-            @auth
-                <nav>
-                    <a href="{{ route('announcements.index') }}">Announcements</a>
-                    <a href="{{ route('complaints.index') }}">Complaints</a>
-                    <a href="{{ route('reservations.index') }}">Reservations</a>
-                    <a href="{{ route('community-events.index') }}">Events</a>
-                </nav>
-                <div class="topbar-user">
-                    <x-notification-bell />
-                    <a class="profile-link" href="{{ route('profile.edit') }}" aria-label="My profile: {{ auth()->user()->name }}">
-                        <x-avatar :user="auth()->user()" size="sm" />
-                        <span class="who">{{ auth()->user()->name }} ({{ auth()->user()->role->name }})</span>
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">Logout</button>
-                    </form>
-                </div>
-            @endauth
-        </div>
-    </header>
-
-    @yield('alert')
-
-    <main class="container">
-        @if (session('success'))
-            <div class="flash">{{ session('success') }}</div>
-        @endif
-
+    @hasSection('bare')
         @yield('content')
-    </main>
+    @else
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="/">
+                    <span class="brand-mark" aria-hidden="true">M</span>
+                    Makati Home Ville
+                </a>
+                @auth
+                    <nav aria-label="Main navigation">
+                        @foreach ([
+                            ['Announcements', route('announcements.index'), request()->routeIs('announcements.*')],
+                            ['Complaints', route('complaints.index'), request()->routeIs('complaints.*')],
+                            ['Reservations', route('reservations.index'), request()->routeIs('reservations.*')],
+                            ['Events', route('community-events.index'), request()->routeIs('community-events.*')],
+                        ] as [$label, $href, $active])
+                            <a href="{{ $href }}" @class(['active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                    <div class="topbar-user">
+                        <x-notification-bell />
+                        <a class="profile-link" href="{{ route('profile.edit') }}" aria-label="My profile: {{ auth()->user()->name }}">
+                            <x-avatar :user="auth()->user()" size="sm" />
+                            <span class="who">{{ auth()->user()->name }} ({{ auth()->user()->role->name }})</span>
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                        </form>
+                    </div>
+                @endauth
+            </div>
+        </header>
+
+        @yield('alert')
+
+        <main class="container">
+            @if (session('success'))
+                <div class="flash">{{ session('success') }}</div>
+            @endif
+
+            @yield('content')
+        </main>
+    @endif
 @endif
 </body>
 </html>

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Reset password | Makati Home Ville')
+@section('bare', '1')
 @section('content')
-    <div class="card auth">
-        <h1>Reset password</h1>
+    <x-auth-shell title="Reset password" subtitle="Choose a new password for your account.">
 
         @if ($errors->any())
             <ul class="error-list">
@@ -27,5 +27,5 @@
 
             <button type="submit" class="btn">Reset password</button>
         </form>
-    </div>
+    </x-auth-shell>
 @endsection

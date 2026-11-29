@@ -1,9 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Forgot password | Makati Home Ville')
+@section('bare', '1')
 @section('content')
-    <div class="card auth">
-        <h1>Forgot password</h1>
-        <p>Enter your account's email address and we'll send you a link to choose a new password.</p>
+    <x-auth-shell title="Forgot password" subtitle="Enter your account's email address and we'll send you a link to choose a new password.">
 
         @if (session('status'))
             <div class="flash">{{ session('status') }}</div>
@@ -22,5 +21,5 @@
         </form>
 
         <p><a href="{{ route('login') }}">Back to login</a></p>
-    </div>
+    </x-auth-shell>
 @endsection
