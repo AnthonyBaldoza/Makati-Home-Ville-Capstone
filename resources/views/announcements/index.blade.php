@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Announcements | Makati Home Ville')
 @section('content')
-    <div class="card">
+    <div class="page-head">
         <h1>Announcements</h1>
         @if (auth()->user()->role->name === 'HOA Admin')
             <a class="btn" href="{{ route('announcements.create') }}">New Announcement</a>

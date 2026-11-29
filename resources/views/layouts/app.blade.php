@@ -106,13 +106,20 @@
 @else
     <header class="topbar">
         <div class="topbar-inner">
-            <a class="brand" href="/">Makati Home Ville</a>
+            <a class="brand" href="/">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                Makati Home Ville
+            </a>
             @auth
-                <nav>
-                    <a href="{{ route('announcements.index') }}">Announcements</a>
-                    <a href="{{ route('complaints.index') }}">Complaints</a>
-                    <a href="{{ route('reservations.index') }}">Reservations</a>
-                    <a href="{{ route('community-events.index') }}">Events</a>
+                <nav aria-label="Main navigation">
+                    @foreach ([
+                        ['Announcements', route('announcements.index'), request()->routeIs('announcements.*')],
+                        ['Complaints', route('complaints.index'), request()->routeIs('complaints.*')],
+                        ['Reservations', route('reservations.index'), request()->routeIs('reservations.*')],
+                        ['Events', route('community-events.index'), request()->routeIs('community-events.*')],
+                    ] as [$label, $href, $active])
+                        <a href="{{ $href }}" @class(['active' => $active]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
+                    @endforeach
                 </nav>
                 <div class="topbar-user">
                     <x-notification-bell />

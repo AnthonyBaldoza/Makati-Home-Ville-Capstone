@@ -5,7 +5,7 @@
         <h1>{{ $complaint->title }}</h1>
         <p><strong>Filed by:</strong> {{ $complaint->user->name }}</p>
         <p><strong>Date:</strong> {{ $complaint->created_at->format('M d, Y') }}</p>
-        <p><strong>Status:</strong> <span class="badge">{{ $complaint->status }}</span></p>
+        <p><strong>Status:</strong> <span class="status {{ $complaint->statusClass() }}">{{ $complaint->status }}</span></p>
         <p>{{ $complaint->description }}</p>
 
         @if ($complaint->attachments->isNotEmpty())
@@ -40,5 +40,5 @@
         </div>
     @endif
 
-    <a href="{{ route('complaints.index') }}">Back to complaints</a>
+    <a class="back-link" href="{{ route('complaints.index') }}">Back to complaints</a>
 @endsection

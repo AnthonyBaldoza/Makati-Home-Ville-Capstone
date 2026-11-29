@@ -31,5 +31,5 @@
         @endif
     </div>
 
-    <a href="{{ route('announcements.index') }}">Back</a>
+    <a class="back-link" href="{{ route('announcements.index') }}">Back to announcements</a>
 @endsection
