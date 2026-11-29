@@ -2,22 +2,27 @@
 @section('title', $complaint->title)
 @section('content')
     <div class="card">
-        <h1>{{ $complaint->title }}</h1>
-        <p><strong>Filed by:</strong> {{ $complaint->user->name }}</p>
-        <p><strong>Date:</strong> {{ $complaint->created_at->format('M d, Y') }}</p>
-        <p><strong>Status:</strong> <span class="status {{ $complaint->statusClass() }}">{{ $complaint->status }}</span></p>
-        <p>{{ $complaint->description }}</p>
+        <div class="page-head">
+            <h1>{{ $complaint->title }}</h1>
+            <span class="status {{ $complaint->statusClass() }}">{{ $complaint->status }}</span>
+        </div>
+        <p class="meta">Filed by {{ $complaint->user->name }} on {{ $complaint->created_at->format('M d, Y') }}</p>
+        <p class="complaint-text">{{ $complaint->description }}</p>
 
         @if ($complaint->attachments->isNotEmpty())
-            <div class="attachments">
+            <div class="gallery">
                 @foreach ($complaint->attachments as $file)
                     @if ($file->isVideo())
                         <video controls preload="metadata" src="{{ route('attachments.show', $file) }}"></video>
                     @else
-                        <img src="{{ route('attachments.show', $file) }}" alt="{{ $file->original_name }}" loading="lazy">
+                        <a href="{{ route('attachments.show', $file) }}" target="_blank" rel="noopener" aria-label="Open full size: {{ $file->original_name }}">
+                            <img src="{{ route('attachments.show', $file) }}" alt="{{ $file->original_name }}" loading="lazy">
+                        </a>
                     @endif
                 @endforeach
             </div>
+        @else
+            <p class="meta">No photos or videos were attached.</p>
         @endif
     </div>
 

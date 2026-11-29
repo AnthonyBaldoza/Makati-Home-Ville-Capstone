@@ -1,8 +1,8 @@
 @extends('layouts.app')
 @section('title', 'Register | Makati Home Ville')
+@section('bare', '1')
 @section('content')
-    <div class="card auth">
-        <h1>Register</h1>
+    <x-auth-shell title="Create your account" subtitle="Residents need their block and lot. HOA Admin and Facility Staff need an access code.">
 
         @if ($errors->any())
             <ul class="error-list">
@@ -27,7 +27,7 @@
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}" required>
 
-            <div id="resident-fields">
+            <div id="resident-fields" class="field-row">
                 <label for="block">Block</label>
                 <input type="text" id="block" name="block" value="{{ old('block') }}">
 
@@ -52,8 +52,8 @@
             <button type="submit" class="btn">Register</button>
         </form>
 
-        <p><a href="{{ route('login') }}">Already have an account?</a></p>
-    </div>
+        <p>Already have an account? <a href="{{ route('login') }}">Log in</a></p>
+    </x-auth-shell>
 
     <script>
         const roleSelect = document.getElementById('role');

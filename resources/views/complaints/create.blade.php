@@ -17,6 +17,7 @@
 
             <label for="media">Photos or videos (optional, up to 5, 20 MB each)</label>
             <input type="file" id="media" name="media[]" accept="image/*,video/*" multiple>
+            <div id="media-preview" class="gallery gallery-preview" hidden></div>
             @error('media') <p class="error">{{ $message }}</p> @enderror
             @error('media.*') <p class="error">{{ $message }}</p> @enderror
 
@@ -26,4 +27,22 @@
             </div>
         </form>
     </div>
+
+    <script>
+        (function () {
+            var input = document.getElementById('media');
+            var box = document.getElementById('media-preview');
+            input.addEventListener('change', function () {
+                box.innerHTML = '';
+                Array.prototype.forEach.call(input.files, function (file) {
+                    if (file.type.indexOf('image/') !== 0) return;
+                    var img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.alt = file.name;
+                    box.appendChild(img);
+                });
+                box.hidden = box.children.length === 0;
+            });
+        })();
+    </script>
 @endsection
