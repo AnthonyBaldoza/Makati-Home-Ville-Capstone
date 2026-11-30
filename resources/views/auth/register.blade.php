@@ -14,29 +14,28 @@
 
         <form method="POST" action="{{ route('register') }}">
             @csrf
-            <label for="role">Register as</label>
-            <select id="role" name="role" required>
-                @foreach ($roles as $roleName)
-                    <option value="{{ $roleName }}" @selected(old('role', 'Resident') === $roleName)>{{ $roleName }}</option>
-                @endforeach
-            </select>
+
+            <x-role-picker legend="Register as" :roles="$roles" :selected="old('role', 'Resident')" />
 
             <label for="name">Name</label>
-            <input type="text" id="name" name="name" value="{{ old('name') }}" required>
+            <input type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name" required>
 
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email') }}" required>
+            <input type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" required>
 
             <div id="resident-fields" class="field-row">
-                <label for="block">Block</label>
-                <input type="text" id="block" name="block" value="{{ old('block') }}">
-
-                <label for="lot">Lot</label>
-                <input type="text" id="lot" name="lot" value="{{ old('lot') }}">
+                <div>
+                    <label for="block">Block</label>
+                    <input type="text" id="block" name="block" value="{{ old('block') }}">
+                </div>
+                <div>
+                    <label for="lot">Lot</label>
+                    <input type="text" id="lot" name="lot" value="{{ old('lot') }}">
+                </div>
             </div>
 
             <label for="mobile_number">Mobile Number (09XXXXXXXXX)</label>
-            <input type="text" id="mobile_number" name="mobile_number" value="{{ old('mobile_number') }}" required>
+            <input type="text" id="mobile_number" name="mobile_number" value="{{ old('mobile_number') }}" inputmode="numeric" autocomplete="tel" required>
 
             <div id="code-field" hidden>
                 <label for="access_code">Access code (From the HOA)</label>
@@ -56,15 +55,16 @@
     </x-auth-shell>
 
     <script>
-        const roleSelect = document.getElementById('role');
+        const roleRadios = document.querySelectorAll('input[name="role"]');
 
         function toggleFields() {
-            const isResident = roleSelect.value === 'Resident';
+            const selected = document.querySelector('input[name="role"]:checked');
+            const isResident = !selected || selected.value === 'Resident';
             document.getElementById('resident-fields').hidden = !isResident;
             document.getElementById('code-field').hidden = isResident;
         }
 
-        roleSelect.addEventListener('change', toggleFields);
+        roleRadios.forEach((radio) => radio.addEventListener('change', toggleFields));
         toggleFields();
     </script>
 @endsection
