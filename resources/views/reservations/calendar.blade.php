@@ -65,29 +65,32 @@
     @keyframes chblink { 50% { opacity:.2; } }
 </style>
 
-<div class="card">
+<div class="page-head">
     <h1>Facility Reservations</h1>
+    <div class="actions">
+        <button type="button" class="btn" id="btnNew">Reserve a facility</button>
+        <a class="btn btn-outline" href="{{ route('reservations.list') }}">Table view</a>
+    </div>
+</div>
 
-    <div class="rv-bar">
-        <select id="facilityFilter">
-            <option value="">Lahat ng facilities</option>
+<div class="card">
+    <div class="cal-bar">
+        <select id="facilityFilter" aria-label="Filter by facility">
+            <option value="">All facilities</option>
             @foreach ($facilities as $f)
                 <option value="{{ $f->id }}">{{ $f->name }}</option>
             @endforeach
         </select>
-        <button type="button" class="rv-btn" id="btnNew">+ Reserve a facility</button>
-        <a class="rv-btn-out" href="{{ route('reservations.list') }}">Table view</a>
+        <div class="cal-legend">
+            <span style="--dot:#1f5c4d">Approved</span>
+            <span style="--dot:#b8860b">Pending</span>
+            <span style="--dot:#b91c1c">Declined</span>
+            <span style="--dot:#7f1d1d">Full (no slots left)</span>
+        </div>
     </div>
 
     <div id="rvAlert" class="rv-alert" hidden></div>
     <div id="calendar"></div>
-
-    <div class="rv-legend">
-        <span><i style="background:#1f5c4d"></i>Approved</span>
-        <span><i style="background:#b8860b"></i>Pending</span>
-        <span><i style="background:#b91c1c"></i>Declined</span>
-        <span><i style="background:#7f1d1d"></i>FULL / Occupied na ang date</span>
-    </div>
 </div>
 
 {{-- Reserve / Edit form --}}
