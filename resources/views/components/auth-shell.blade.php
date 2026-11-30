@@ -24,8 +24,7 @@
 
         <aside class="auth-visual" aria-hidden="true">
             <div class="visual-copy">
-                <h2>Your community, all in one place</h2>
-                <p>Announcements, complaints, reservations, and events for every homeowner.</p>
+                <h2>The Community Management Portal for Makati Home Ville, Dayap, Calauan, Laguna</h2>
             </div>
 
             <div class="chip chip-amber">

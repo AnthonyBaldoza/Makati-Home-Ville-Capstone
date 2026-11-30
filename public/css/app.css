@@ -55,10 +55,10 @@ textarea:focus-visible {
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
-    max-width: 1240px;
+    max-width: none;
     min-height: 64px;
-    margin: 0 auto;
-    padding: 0 24px;
+    margin: 0;
+    padding: 0 32px;
 }
 .topbar nav {
     display: flex;
@@ -307,9 +307,9 @@ input:disabled {
     align-items: baseline;
     gap: 10px;
     flex-wrap: wrap;
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 3px 16px;
+    max-width: none;
+    margin: 0;
+    padding: 3px 32px;
     font-size: 0.85rem;
     line-height: 1.3;
 }
@@ -319,9 +319,9 @@ input:disabled {
 
 /* Page */
 .container {
-    max-width: 1080px;
+    max-width: 1560px;
     margin: 24px auto;
-    padding: 0 24px;
+    padding: 0 32px;
 }
 .card {
     background: var(--surface);
@@ -861,7 +861,7 @@ form.inline {
     align-items: center;
     gap: 12px;
     min-height: 64px;
-    padding: 0 24px;
+    padding: 0 32px;
 }
 .has-sidebar .container {
     margin-top: 8px;
@@ -901,9 +901,9 @@ form.inline {
 }
 
 .has-sidebar .container {
-    max-width: 1240px;
+    max-width: 1560px;
     margin: 0 auto;
-    padding: 0 24px 28px;
+    padding: 0 32px 28px;
 }
 
 .stats {
@@ -1304,10 +1304,10 @@ a.stat:hover {
     padding: 36px 34px 0;
 }
 .visual-copy h2 {
-    max-width: 14em;
-    margin: 0 0 10px;
-    font-size: 1.75rem;
-    line-height: 1.2;
+    max-width: 16em;
+    margin: 0;
+    font-size: 1.6rem;
+    line-height: 1.25;
 }
 .visual-copy p {
     max-width: 24em;
@@ -1661,4 +1661,9 @@ a.stat:hover {
         flex-direction: column;
         gap: 10px;
     }
+}
+
+/* Forms stay readable on wide screens */
+.card > form {
+    max-width: 720px;
 }
