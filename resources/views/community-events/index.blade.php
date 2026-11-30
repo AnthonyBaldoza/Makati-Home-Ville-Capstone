@@ -19,27 +19,17 @@
   --c-barangay: #3b6ea5;
 }
 
-  .ce-wrap { background: var(--mhv-bg); padding: 20px; border-radius: 12px; color: var(--mhv-text); }
-  .ce-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-  .ce-head h2 { margin: 0; color: var(--mhv-primary-dark); }
-  .ce-card { background: var(--mhv-card); border: 1px solid var(--mhv-border); border-radius: 12px; padding: 16px; }
-
-  .ce-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; }
-  .ce-legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--dot); }
-
-  .btn-mhv { background: var(--mhv-primary); color: #fff; border: 0; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-  .btn-mhv:hover { background: var(--mhv-primary-dark); }
-  .btn-danger { background: #c0392b; }
-  .btn-light { background: #e5e9f0; color: var(--mhv-text); }
+  .btn-mhv { background: var(--mhv-primary); color: #fff; border: 1px solid var(--mhv-primary); padding: 9px 16px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 700; }
+  .btn-mhv:hover { background: var(--mhv-primary-dark); border-color: var(--mhv-primary-dark); }
+  .btn-mhv.btn-danger { background: #b42318; border-color: #b42318; }
+  .btn-mhv.btn-light { background: #fff; border-color: var(--mhv-primary); color: var(--mhv-primary); }
+  .btn-mhv.btn-light:hover { background: #e4efe9; }
 
   /* Calendar colors per type */
   .fc .ev-meeting  { background: var(--c-meeting);  border-color: var(--c-meeting); }
   .fc .ev-cleanup  { background: var(--c-cleanup);  border-color: var(--c-cleanup); }
   .fc .ev-seminar  { background: var(--c-seminar);  border-color: var(--c-seminar); }
   .fc .ev-barangay { background: var(--c-barangay); border-color: var(--c-barangay); }
-  .fc { --fc-button-bg-color: var(--mhv-primary); --fc-button-border-color: var(--mhv-primary);
-        --fc-button-hover-bg-color: var(--mhv-primary-dark); --fc-button-active-bg-color: var(--mhv-primary-dark);
-        --fc-today-bg-color: #eaf1fb; }
      .fc .fc-daygrid-event { padding: 2px 4px; border-radius: 6px; white-space: normal; }
   .fc .fc-daygrid-event,
   .fc .fc-daygrid-event .fc-event-time,
@@ -56,22 +46,24 @@
   .ce-error { color: #c0392b; font-size: 13px; margin-top: 8px; white-space: pre-line; }
 </style>
 
-<div class="ce-wrap">
-  <div class="ce-head">
-    <h2>📅 Community Events Calendar</h2>
-    @if($canManage)
-      <button class="btn-mhv" id="btnAdd">+ Add Event</button>
-    @endif
+<div class="page-head">
+  <h1>Community Events</h1>
+  @if($canManage)
+    <button type="button" class="btn" id="btnAdd">Add event</button>
+  @endif
+</div>
+
+<div class="card">
+  <div class="cal-bar">
+    <div class="cal-legend">
+      <span style="--dot:var(--c-meeting)">Community Meeting</span>
+      <span style="--dot:var(--c-cleanup)">Clean-up Drive</span>
+      <span style="--dot:var(--c-seminar)">Seminar</span>
+      <span style="--dot:var(--c-barangay)">Barangay Activity</span>
+    </div>
   </div>
 
-  <div class="ce-legend">
-    <span style="--dot:var(--c-meeting)">Community Meeting</span>
-    <span style="--dot:var(--c-cleanup)">Clean-up Drive</span>
-    <span style="--dot:var(--c-seminar)">Seminar</span>
-    <span style="--dot:var(--c-barangay)">Barangay Activity</span>
-  </div>
-
-  <div class="ce-card"><div id="calendar"></div></div>
+  <div id="calendar"></div>
 </div>
 
 {{-- Modal: Add/Edit (staff) o Details (resident) --}}

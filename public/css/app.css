@@ -1270,3 +1270,168 @@ a.stat:hover {
 .gallery-preview img {
     border-radius: var(--radius-sm);
 }
+
+/* ---------- Search and filter bar ---------- */
+.filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.filter-bar input,
+.filter-bar select {
+    width: auto;
+    margin: 0;
+}
+.filter-bar input[type="search"] {
+    flex: 1 1 240px;
+    max-width: 360px;
+}
+.filter-count {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+    padding: 40px 24px;
+    border: 1px dashed #aebbb3;
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: center;
+}
+.empty-state h2 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+}
+.empty-state p {
+    margin: 0 0 16px;
+    color: var(--muted);
+}
+.empty-state p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Announcement cards ---------- */
+.announce {
+    padding: 20px 24px;
+}
+.announce:hover {
+    border-color: #aebbb3;
+}
+.announce-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+.announce h2 {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+}
+.announce .meta {
+    margin: 0 0 10px;
+}
+.announce-excerpt {
+    max-width: 70ch;
+    margin: 0 0 10px;
+}
+.announce-more {
+    font-weight: 700;
+}
+
+/* ---------- Calendars (reservations and events share this look) ---------- */
+.cal-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 16px;
+}
+.cal-bar select {
+    width: auto;
+    min-width: 200px;
+    margin: 0;
+}
+.cal-bar:empty {
+    display: none;
+}
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 0.9rem;
+}
+.cal-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 3px;
+    background: var(--dot);
+    vertical-align: -1px;
+}
+.fc.fc-theme-standard {
+    --fc-border-color: var(--line);
+    --fc-button-bg-color: var(--brand);
+    --fc-button-border-color: var(--brand);
+    --fc-button-hover-bg-color: var(--brand-dark);
+    --fc-button-hover-border-color: var(--brand-dark);
+    --fc-button-active-bg-color: var(--brand-dark);
+    --fc-button-active-border-color: var(--brand-dark);
+    --fc-today-bg-color: #eaf3ee;
+    --fc-neutral-bg-color: #f7f9f8;
+    --fc-list-event-hover-bg-color: #f3f7f5;
+    font-family: inherit;
+}
+.fc.fc-theme-standard .fc-toolbar-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+.fc.fc-theme-standard .fc-button {
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    text-transform: none;
+}
+.fc.fc-theme-standard .fc-button:disabled {
+    opacity: 0.55;
+}
+.fc.fc-theme-standard .fc-button-group > .fc-button {
+    border-radius: 0;
+}
+.fc.fc-theme-standard .fc-button-group > .fc-button:first-child {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+.fc.fc-theme-standard .fc-button-group > .fc-button:last-child {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.fc.fc-theme-standard .fc-col-header-cell {
+    background: #f7f9f8;
+}
+.fc.fc-theme-standard .fc-col-header-cell-cushion,
+.fc.fc-theme-standard .fc-daygrid-day-number {
+    color: var(--ink);
+}
+.fc.fc-theme-standard .fc-col-header-cell-cushion {
+    padding: 8px 4px;
+    font-size: 0.9rem;
+}
+.fc.fc-theme-standard .fc-day-other .fc-daygrid-day-number {
+    color: #9aa7a0;
+}
+.fc.fc-theme-standard .fc-day-today .fc-daygrid-day-number {
+    font-weight: 700;
+}
+.fc.fc-theme-standard .fc-scrollgrid {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+@media (max-width: 640px) {
+    .fc.fc-theme-standard .fc-toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
