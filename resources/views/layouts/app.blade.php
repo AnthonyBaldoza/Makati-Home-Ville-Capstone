@@ -150,5 +150,7 @@
         </main>
     @endif
 @endif
+
+@include('partials.facility-chat')
 </body>
 </html>
