@@ -1,5 +1,6 @@
 @auth
 {{-- Facility chat: floating button + panel, shown on every page for logged-in users --}}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
     #chatFab { position:fixed; right:20px; bottom:20px; width:56px; height:56px; border-radius:50%; background:#1f4d3d; color:#fff; border:none; font-size:26px; cursor:pointer; z-index:900; box-shadow:0 4px 14px rgba(0,0,0,.3); }
     #chatBadge { position:absolute; top:-4px; right:-4px; background:#dc2626; color:#fff; border-radius:999px; font-size:12px; min-width:20px; height:20px; line-height:20px; text-align:center; display:none; }
@@ -39,7 +40,7 @@
 </style>
 
 <button type="button" id="chatFab" title="Chat tungkol sa facility reservation">
-    💬<span id="chatBadge"></span>
+    <i class="fa-brands fa-facebook-messenger" aria-hidden="true"></i><span id="chatBadge"></span>
 </button>
 <div id="chatPanel">
     <div class="ch-head">
