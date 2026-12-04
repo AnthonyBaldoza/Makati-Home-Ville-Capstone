@@ -55,10 +55,10 @@ textarea:focus-visible {
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
-    max-width: 1240px;
-    min-height: 64px;
-    margin: 0 auto;
-    padding: 0 24px;
+    max-width: none;
+    min-height: 56px;
+    margin: 0;
+    padding: 0 28px;
 }
 .topbar nav {
     display: flex;
@@ -67,7 +67,7 @@ textarea:focus-visible {
     flex-wrap: wrap;
 }
 .topbar nav a {
-    padding: 8px 12px;
+    padding: 6px 12px;
     border-radius: var(--radius-sm);
     color: var(--muted);
     font-weight: 700;
@@ -320,7 +320,7 @@ input:disabled {
 /* Page */
 .container {
     max-width: 1080px;
-    margin: 24px auto;
+    margin: 16px auto 24px;
     padding: 0 24px;
 }
 .card {
@@ -714,10 +714,22 @@ form.inline {
 }
 @media (max-width: 600px) {
     .topbar-inner {
-        min-height: 56px;
+        gap: 4px 10px;
+        min-height: 52px;
+        padding: 6px 14px;
     }
     .brand {
         font-size: 1.05rem;
+    }
+    .topbar-user {
+        gap: 8px;
+    }
+    .topbar nav {
+        gap: 2px 4px;
+    }
+    .topbar nav a {
+        padding: 6px 9px;
+        font-size: 0.95rem;
     }
     .container {
         padding: 0 16px;
@@ -860,7 +872,7 @@ form.inline {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 64px;
+    min-height: 56px;
     padding: 0 24px;
 }
 .has-sidebar .container {
