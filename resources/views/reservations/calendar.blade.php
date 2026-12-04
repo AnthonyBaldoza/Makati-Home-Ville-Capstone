@@ -116,8 +116,8 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script>
 (function () {
-    const IS_STAFF = @json($isStaff);
-    const ME = {{ (int) auth()->id() }};
+    const IS_STAFF = "{{ $isStaff ? '1' : '0' }}" === '1';
+    const ME = Number("{{ (int) auth()->id() }}");
     const URLS = {
         feed: "{{ route('reservations.calendar.feed') }}",
         store: "{{ route('reservations.calendar.store') }}",
