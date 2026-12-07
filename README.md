@@ -123,6 +123,45 @@ Two tables: `facilities` (id, name, description) and `reservations` (id, facilit
 - **Access:** HOA Admin and Facility Staff see all reservations, and Residents only see their own. Facility Staff approve or decline.
 - **Known limitation:** the conflict check runs in PHP (check, then save), so two staff approving at the same moment could both pass. A PostgreSQL exclusion constraint (`EXCLUDE USING gist` with `btree_gist`) would enforce it inside the database and is the planned improvement.
 
+## Running the tests (PHPUnit)
+
+The suite has 150 tests (unit + feature). It runs on **PostgreSQL**, not SQLite, because the
+reservation overlap rule uses a Postgres exclusion constraint (`btree_gist`).
+
+```powershell
+# 1. Create the test database once (never use the real "mhv" database)
+psql -U postgres -c "CREATE DATABASE mhv_test;"
+psql -U postgres -d mhv_test -c "CREATE EXTENSION IF NOT EXISTS btree_gist;"
+
+# 2. Copy the example settings, then set DB_PASSWORD and APP_KEY
+Copy-Item .env.testing.example .env.testing
+php artisan key:generate --env=testing
+
+# 3. Run
+php artisan test
+```
+
+`tests/TestCase.php` refuses to run unless the database is named `mhv_test`, so the tests can
+never wipe the real data. Each test uses `RefreshDatabase`.
+
+| File | Covers |
+|---|---|
+| `Unit/SlotRulesTest`, `Unit/NotificationMessagesTest` | Pure logic, no database |
+| `Feature/AuthTest` | Register, login, roles, throttling |
+| `Feature/AnnouncementCrudTest` | CRUD, mass assignment, validation, file uploads |
+| `Feature/ComplaintTest` | CRUD, visibility, private attachments |
+| `Feature/ReservationTest` | Overlap rules, approve/decline, JSON API |
+| `Feature/NotificationTest`, `Feature/ProfileTest` | Bell, avatar upload |
+| `Feature/SecurityTest` | XSS, SQL injection, CSRF token, role matrix |
+
+## Deployment and environment configuration
+
+- `.env` and `.env.testing` are never committed; each machine has its own (`.env.example` is the template).
+- Production: `APP_ENV=production`, `APP_DEBUG=false` (debug pages leak queries and code), a new `APP_KEY`.
+- Run `php artisan config:cache route:cache view:cache` after deploying, and `php artisan migrate --force`.
+- The app connects with the least-privilege `mhv_app` database user, not `postgres`.
+- Uploads live on the private disk (`storage/app/private`) and are served only through authorized routes.
+
 ## Security decisions
 
 - Role checks happen on the server through the `role` middleware, not only by hiding buttons in views.
