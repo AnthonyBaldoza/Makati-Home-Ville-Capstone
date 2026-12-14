@@ -105,8 +105,8 @@ class AuthController extends Controller
     {
         Auth::logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate(); #kills the session
+        $request->session()->regenerateToken(); #assigns a new session ID to an existing session without losing user data
 
         return redirect('/login');
     }
