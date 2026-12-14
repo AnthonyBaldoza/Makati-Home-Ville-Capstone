@@ -85,7 +85,7 @@ class AuthController extends Controller
         $roleId = Role::where('name', $validated['role'])->value('id'); # nag lalagay ng role id 
 
         // Kasama ang role_id sa tseke: papasok lang kung tugma ang email, password, AT role.
-        if ($roleId && Auth::attempt([
+        if ($roleId && Auth::attempt([ #ay para kung walang nahanap na role, hindi na tatawagin ang Auth::attempt
             'email' => $validated['email'],
             'password' => $validated['password'],
             'role_id' => $roleId,
@@ -105,8 +105,8 @@ class AuthController extends Controller
     {
         Auth::logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate(); #Binubura nito ang buong session: lahat ng laman (data) at ang session ID
+        $request->session()->regenerateToken(); #Bagong CSRF token
 
         return redirect('/login');
     }
