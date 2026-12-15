@@ -16,8 +16,8 @@ class AuthTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
-        $this->seedRoles();
+        parent::setUp(); #ihanda ang testing environment bago ang bawat test
+        $this->seedRoles(); #Magse-seed ng roles gamit ang seedRoles()
     }
 
     private function registrationData(array $overrides = []): array
@@ -31,7 +31,7 @@ class AuthTest extends TestCase
             'mobile_number' => '09171234567',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ], $overrides);
+        ], $overrides); #Para mapalitan ang specific fields nang hindi inuulit ang buong registration data.
     }
 
     // ---------------- Registration ----------------
@@ -43,7 +43,7 @@ class AuthTest extends TestCase
         $this->assertAuthenticated();
 
         $user = User::where('email', 'maria@example.com')->firstOrFail();
-        $this->assertSame('Resident', $user->role->name);
+        $this->assertSame('Resident', $user->role->name); #Tine-test kung Resident talaga ang role.
         $this->assertSame('4', $user->block);
     }
 
@@ -53,21 +53,21 @@ class AuthTest extends TestCase
 
         $user = User::where('email', 'maria@example.com')->firstOrFail();
 
-        $this->assertNotSame('password123', $user->password);
-        $this->assertTrue(Hash::check('password123', $user->password));
+        $this->assertNotSame('password123', $user->password); #Sinisigurong hindi plain text ang password
+        $this->assertTrue(Hash::check('password123', $user->password)); #Sinisigurong ang original password ay tumutugma sa stored hash.
     }
 
     public function test_staff_registration_needs_the_correct_access_code(): void
     {
-        config(['hoa.codes.Facility Staff' => 'STAFF-2026']);
+        config(['hoa.codes.Facility Staff' => 'STAFF-2026']); #Nagse-set ng expected access code para sa test.
         $staff = $this->registrationData(['role' => 'Facility Staff', 'block' => null, 'lot' => null]);
 
-        $this->post('/register', $staff + ['access_code' => 'wrong'])
+        $this->post('/register', $staff + ['access_code' => 'wrong']) #Maling code ang ipinapasa.
             ->assertSessionHasErrors('access_code');
-        $this->assertGuest();
-        $this->assertDatabaseMissing('users', ['email' => 'maria@example.com']);
+        $this->assertGuest(); #Dapat hindi naka-login.
+        $this->assertDatabaseMissing('users', ['email' => 'maria@example.com']); #Dapat walang account na nagawa.
 
-        $this->post('/register', $staff + ['access_code' => 'STAFF-2026'])->assertRedirect('/');
+        $this->post('/register', $staff + ['access_code' => 'STAFF-2026'])->assertRedirect('/'); #Redirect sa dashboard
         $this->assertSame('Facility Staff', User::where('email', 'maria@example.com')->first()->role->name);
     }
 
@@ -91,7 +91,7 @@ class AuthTest extends TestCase
         $this->assertSame('Resident', User::where('email', 'maria@example.com')->first()->role->name);
     }
 
-    #[DataProvider('invalidRegistrations')]
+    #[DataProvider('invalidRegistrations')] #Nagbibigay ng iba't ibang invalid input scenarios sa isang test method.
     public function test_registration_rejects_invalid_input(array $overrides, string $errorField): void
     {
         $this->post('/register', $this->registrationData($overrides))->assertSessionHasErrors($errorField);
@@ -99,7 +99,7 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
-    public static function invalidRegistrations(): array
+    public static function invalidRegistrations(): array 
     {
         return [
             'mobile not starting with 09' => [['mobile_number' => '12345678901'], 'mobile_number'],
@@ -125,8 +125,8 @@ class AuthTest extends TestCase
     {
         $user = $this->makeUser('Resident', ['email' => 'juan@example.com']);
 
-        $this->post('/login', ['email' => 'juan@example.com', 'password' => 'password', 'role' => 'Resident'])
-            ->assertRedirect('/');
+        $this->post('/login', ['email' => 'juan@example.com', 'password' => 'password', 'role' => 'Resident']) #Tine-test kung successful ang 
+            ->assertRedirect('/');                                                                              #login gamit ang tamang credentials
 
         $this->assertAuthenticatedAs($user);
     }
@@ -135,8 +135,8 @@ class AuthTest extends TestCase
     {
         $this->makeUser('Resident', ['email' => 'juan@example.com']);
 
-        $this->post('/login', ['email' => 'juan@example.com', 'password' => 'password', 'role' => 'HOA Admin'])
-            ->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => 'juan@example.com', 'password' => 'password', 'role' => 'HOA Admin']) 
+            ->assertSessionHasErrors('email');                    #Kapag Resident ang account, dapat mag-fail gawa ng di match sa kanyang account
 
         $this->assertGuest();
     }

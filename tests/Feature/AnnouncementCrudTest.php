@@ -21,8 +21,8 @@ class AnnouncementCrudTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
-        $this->seedRoles();
+        parent::setUp(); #prepares Laravel testing
+        $this->seedRoles(); #creates the required roles.
         Storage::fake('local'); // uploads go to a temporary folder, not storage/app/private
     }
 
@@ -47,7 +47,7 @@ class AnnouncementCrudTest extends TestCase
             ->assertRedirect(route('announcements.index'))
             ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('announcements', [
+        $this->assertDatabaseHas('announcements', [ #Tine-test din kung talagang na-save ang announcement sa database at tama ang author.
             'title' => 'Clean-up drive',
             'user_id' => $admin->id, // the author is the logged-in user
         ]);
@@ -106,7 +106,7 @@ class AnnouncementCrudTest extends TestCase
 
     public function test_a_missing_announcement_is_a_404(): void
     {
-        $this->actingAs($this->makeUser())->get(route('announcements.show', 9999))->assertNotFound();
+        $this->actingAs($this->makeUser())->get(route('announcements.show', 9999))->assertNotFound(); #HTTP 404.
     }
 
     // ---------------- Update ----------------
@@ -120,7 +120,7 @@ class AnnouncementCrudTest extends TestCase
             ->put(route('announcements.update', $announcement), ['title' => 'Updated title', 'body' => 'Updated body'])
             ->assertRedirect(route('announcements.show', $announcement));
 
-        $this->assertDatabaseHas('announcements', ['id' => $announcement->id, 'title' => 'Updated title']);
+        $this->assertDatabaseHas('announcements', ['id' => $announcement->id, 'title' => 'Updated title']); #Chine-check kung na-update talaga ang record.
     }
 
     // ---------------- Delete ----------------
@@ -133,7 +133,7 @@ class AnnouncementCrudTest extends TestCase
             ->delete(route('announcements.destroy', $announcement))
             ->assertRedirect(route('announcements.index'));
 
-        $this->assertDatabaseMissing('announcements', ['id' => $announcement->id]);
+        $this->assertDatabaseMissing('announcements', ['id' => $announcement->id]); #upang ma-verify na matagumpay na nabura ang announcement record pagkatapos ng DELETE request.
     }
 
     public function test_deleting_an_announcement_also_removes_its_attachments(): void
