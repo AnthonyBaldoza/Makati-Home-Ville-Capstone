@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ReservationChatMessage;
 use App\Models\User;
+use App\Notifications\NewChatMessage;
 use App\Support\SlotRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +38,7 @@ class ReservationChatController extends Controller
                     'unread' => $unread,
                 ]],
                 'total_unread' => $unread,
+                'notif_unread' => $me->unreadNotifications()->count(),
             ]);
         }
 
@@ -61,6 +63,7 @@ class ReservationChatController extends Controller
         return response()->json([
             'threads' => $threads,
             'total_unread' => (int) $threads->sum('unread'),
+            'notif_unread' => $me->unreadNotifications()->count(),
         ]);
     }
 
@@ -74,9 +77,13 @@ class ReservationChatController extends Controller
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
+        // Nabuksan na ang chat, kaya read na rin ang notification nito
+        $me->unreadNotifications()->where('type', NewChatMessage::class)
+            ->get()->where('data.resident_id', $resident)->markAsRead();
+
         $messages = ReservationChatMessage::with('sender:id,name')
             ->where('resident_id', $resident)
-            ->orderBy('id')->limit(300)->get()
+            ->latest('id')->limit(300)->get()->reverse()->values()
             ->map(function ($m) use ($me) {
                 $deleted = $m->deleted_at !== null;
 
@@ -89,16 +96,39 @@ class ReservationChatController extends Controller
                     'edited' => $m->edited_at !== null,
                     'deleted' => $deleted,
                     'v' => ($deleted ? 'd' : '') . ($m->edited_at?->timestamp ?? 0),
-                    'attachment' => (! $deleted && $m->attachment_path) ? [
-                        'kind' => $this->kind($m->attachment_mime),
-                        'name' => $m->attachment_name,
-                        'size' => $m->attachment_size,
-                        'url' => url('/reservation-chat/file/' . $m->id),
-                    ] : null,
+                    'attachment' => (! $deleted && $m->attachment_path) ? $this->attachment($m) : null,
                 ];
             });
 
         return response()->json(['messages' => $messages]);
+    }
+
+    /** Lahat ng na-send na attachment sa thread (para sa Media at Files). */
+    public function attachments(int $resident)
+    {
+        $this->authorizeThread(auth()->user(), $resident);
+
+        $items = ReservationChatMessage::with('sender:id,name')
+            ->where('resident_id', $resident)
+            ->whereNotNull('attachment_path')
+            ->whereNull('deleted_at')
+            ->latest('id')->get()
+            ->map(fn ($m) => $this->attachment($m) + [
+                'sender' => $m->sender->name ?? 'User',
+                'date' => $m->created_at?->format('M d, Y'),
+            ]);
+
+        return response()->json(['items' => $items]);
+    }
+
+    private function attachment(ReservationChatMessage $m): array
+    {
+        return [
+            'kind' => $this->kind($m->attachment_mime),
+            'name' => $m->attachment_name,
+            'size' => $m->attachment_size,
+            'url' => url('/reservation-chat/file/' . $m->id),
+        ];
     }
 
     public function send(Request $request, int $resident)
@@ -145,8 +175,24 @@ class ReservationChatController extends Controller
         }
 
         ReservationChatMessage::create($data);
+        $this->notifyOthers($me, $resident);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Resident ang nag-chat = i-notify ang HOA/Staff. Staff ang nag-chat = i-notify ang resident. */
+    private function notifyOthers(User $sender, int $resident): void
+    {
+        $recipients = SlotRules::isStaff($sender)
+            ? User::whereKey($resident)->whereKeyNot($sender->id)->get()
+            : User::whereHas('role', fn ($q) => $q->whereIn('name', SlotRules::STAFF_ROLES))->get();
+
+        foreach ($recipients as $user) {
+            // Isang unread notification lang bawat usapan para hindi mapuno ang listahan
+            $user->unreadNotifications()->where('type', NewChatMessage::class)
+                ->get()->where('data.resident_id', $resident)->each->delete();
+            $user->notify(new NewChatMessage($sender->name, $resident));
+        }
     }
 
     /** I-edit ang sariling message. */
