@@ -304,5 +304,6 @@
         } catch (e) { showErr('#dErr', e.message); }
     });
 
+})();
 </script>
 @endsection
