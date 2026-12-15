@@ -44,6 +44,12 @@
                     </a>
                 @endforeach
 
+                <a href="#" id="sideChat">
+                    <x-icon name="chat" />
+                    <span>Messages</span>
+                    <b id="sideChatBadge" hidden style="margin-left:auto;background:#dc2626;color:#fff;border-radius:999px;font-size:12px;padding:1px 8px"></b>
+                </a>
+
                 <p class="side-heading">Account</p>
                 <a href="{{ route('profile.edit') }}" @class(['active' => request()->routeIs('profile.*')]) @if (request()->routeIs('profile.*')) aria-current="page" @endif>
                     <x-icon name="user" />

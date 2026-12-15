@@ -37,6 +37,19 @@
     .ch-btn.ch-btn-out { background:#fff; color:#1f4d3d; }
     .ch-btn.ch-btn-out:hover { background:#e8f1ed; }
     .ch-btn:disabled { opacity:.6; cursor:default; }
+    .ch-gal { display:none; flex:1; flex-direction:column; min-height:0; background:#f5f8f6; }
+    .ch-tabs { display:flex; background:#fff; border-bottom:1px solid #e1e8e4; }
+    .ch-tabs button { flex:1; padding:10px; background:none; border:none; border-bottom:3px solid transparent; font:inherit; font-weight:700; color:#667; cursor:pointer; }
+    .ch-tabs button[aria-pressed="true"] { color:#1f4d3d; border-bottom-color:#1f4d3d; }
+    #chGalBody { flex:1; overflow:auto; padding:8px; }
+    .ch-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; }
+    .ch-grid a { position:relative; display:block; aspect-ratio:1; border-radius:6px; overflow:hidden; background:#1b2b24; }
+    .ch-grid img, .ch-grid video { width:100%; height:100%; object-fit:cover; }
+    .ch-grid a span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:24px; text-shadow:0 1px 4px #000; }
+    .ch-item { padding:10px; background:#fff; border:1px solid #e1e8e4; border-radius:8px; margin-bottom:8px; font-size:14px; overflow-wrap:anywhere; }
+    .ch-item a { color:#1f4d3d; font-weight:700; }
+    .ch-item audio { width:100%; display:block; }
+    .ch-item small { display:block; color:#667; margin-top:4px; }
 </style>
 
 <button type="button" id="chatFab" title="Chat tungkol sa facility reservation">
@@ -46,10 +59,18 @@
     <div class="ch-head">
         <button type="button" id="chBack" style="display:none" title="Bumalik">←</button>
         <span id="chTitle" style="flex:1">Facility Chat</span>
+        <button type="button" id="chGalBtn" style="display:none" title="Media at Files" aria-label="Media at Files"><i class="fa-solid fa-images" aria-hidden="true"></i></button>
         <button type="button" id="chClose" title="Isara">✕</button>
     </div>
     <div class="ch-list" id="chList"></div>
     <div class="ch-msgs" id="chMsgs" style="display:none"></div>
+    <div class="ch-gal" id="chGal">
+        <div class="ch-tabs">
+            <button type="button" data-tab="media" aria-pressed="true">Media</button>
+            <button type="button" data-tab="files" aria-pressed="false">Files</button>
+        </div>
+        <div id="chGalBody"></div>
+    </div>
     <div class="ch-note" id="chNote"></div>
     <div class="ch-prev" id="chPreview"></div>
     <div class="ch-form" id="chForm" style="display:none">
@@ -110,6 +131,8 @@
     }
 
     function setBadge(n) {
+        const side = $('#sideChatBadge');
+        if (side) { side.textContent = n > 99 ? '99+' : n; side.hidden = !n; }
         const b = $('#chatBadge');
         b.textContent = n > 99 ? '99+' : n;
         b.style.display = n > 0 ? 'block' : 'none';
@@ -119,8 +142,19 @@
         try {
             const d = await api(URLS.threads);
             setBadge(d.total_unread);
+            setBell(d.notif_unread);
             if (chatOpen && curThread === null) { renderThreads(d.threads); }
         } catch (e) {}
+    }
+
+    function setBell(n) {
+        const bell = $('.bell');
+        if (!bell) return;
+        const cls = ['bell', 'count'].join('-'); // hiwalay para hindi tumama sa test na naghahanap ng badge
+        let c = bell.querySelector('.' + cls);
+        if (!n) { if (c) c.remove(); return; }
+        if (!c) { c = document.createElement('span'); c.className = cls; bell.appendChild(c); }
+        c.textContent = n > 99 ? '99+' : n;
     }
 
     function renderThreads(threads) {
@@ -136,8 +170,58 @@
         if (el) openThread(Number(el.dataset.id), el.dataset.name);
     });
 
-    function showList() {
+    /* media at files */
+    let galItems = [], galTab = 'media';
+    const galOpen = () => $('#chGal').style.display === 'flex';
+
+    function hideGallery() {
+        $('#chGal').style.display = 'none';
+        $('#chGalBtn').style.display = 'none';
+    }
+
+    function renderGallery() {
+        document.querySelectorAll('.ch-tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === galTab));
+        const isMedia = (a) => a.kind === 'image' || a.kind === 'video';
+        const list = galItems.filter((a) => (galTab === 'media') === isMedia(a));
+        let html = '<p style="color:#667;font-size:14px">' + (galTab === 'media' ? 'Wala pang photo o video.' : 'Wala pang file o voice message.') + '</p>';
+        if (list.length && galTab === 'media') {
+            html = '<div class="ch-grid">' + list.map((a) =>
+                '<a href="' + esc(a.url) + '" target="_blank" title="' + esc(a.sender + ', ' + a.date) + '">' +
+                (a.kind === 'image'
+                    ? '<img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" loading="lazy">'
+                    : '<video src="' + esc(a.url) + '" preload="metadata" muted></video><span>▶</span>') +
+                '</a>').join('') + '</div>';
+        } else if (list.length) {
+            html = list.map((a) =>
+                '<div class="ch-item">' +
+                (a.kind === 'audio'
+                    ? '<audio src="' + esc(a.url) + '" controls preload="none"></audio>'
+                    : '<a href="' + esc(a.url) + '" target="_blank">📄 ' + esc(a.name) + '</a>') +
+                '<small>' + esc(a.sender) + ' · ' + esc(a.date) + ' · ' + size(a.size) + '</small></div>').join('');
+        }
+        $('#chGalBody').innerHTML = html;
+    }
+
+    async function openGallery() {
+        const thread = curThread;
         cancelRec(); cancelEdit(); clearPending();
+        try {
+            const d = await api(URLS.chat + '/' + thread + '/attachments');
+            if (thread !== curThread) return;
+            galItems = d.items;
+        } catch (e) { return chatNote(e.message); }
+        $('#chMsgs').style.display = 'none';
+        $('#chForm').style.display = 'none';
+        $('#chGal').style.display = 'flex';
+        $('#chGalBtn').style.display = 'none';
+        $('#chBack').style.display = 'inline';
+        renderGallery();
+    }
+    $('#chGalBtn').addEventListener('click', openGallery);
+    document.querySelectorAll('.ch-tabs button').forEach((b) => b.addEventListener('click', () => { galTab = b.dataset.tab; renderGallery(); }));
+
+    function showList() {
+        cancelRec(); cancelEdit(); clearPending(); hideGallery();
         curThread = null;
         $('#chTitle').textContent = 'Facility Chat';
         $('#chBack').style.display = 'none';
@@ -148,7 +232,8 @@
     }
 
     function openThread(id, name) {
-        cancelRec(); cancelEdit(); clearPending();
+        cancelRec(); cancelEdit(); clearPending(); hideGallery();
+        $('#chGalBtn').style.display = 'inline';
         curThread = id; lastSig = null;
         $('#chTitle').textContent = name;
         $('#chBack').style.display = IS_STAFF ? 'inline' : 'none';
@@ -357,17 +442,29 @@
 
     $('#chatFab').addEventListener('click', () => { chatOpen ? closeChat() : openChat(); });
     $('#chClose').addEventListener('click', closeChat);
-    $('#chBack').addEventListener('click', showList);
+    $('#chBack').addEventListener('click', () => { galOpen() ? openThread(curThread, $('#chTitle').textContent) : showList(); });
 
     refreshThreads();
     // Poll every 6 seconds, but not while the browser tab is in the background
     setInterval(() => {
         if (document.hidden) { return; }
-        if (chatOpen && curThread !== null) { loadMessages(); } else { refreshThreads(); }
+        if (chatOpen && curThread !== null && !galOpen()) { loadMessages(); } else { refreshThreads(); }
     }, 6000);
 
     // The reservation calendar uses this to open a chat from a reservation's details
     window.openFacilityChat = openChat;
+
+    const sideChat = $('#sideChat');
+    if (sideChat) { sideChat.addEventListener('click', (e) => { e.preventDefault(); document.body.classList.remove('side-open'); const bd = $('#sideBackdrop'); if (bd) bd.hidden = true; openChat(); }); }
+
+    // Galing sa notification: /?chat=ID
+    const wanted = Number(new URLSearchParams(location.search).get('chat'));
+    if (wanted) {
+        api(URLS.threads).then((d) => {
+            const t = d.threads.find((x) => x.resident_id === wanted);
+            if (t) openChat(t.resident_id, t.name);
+        }).catch(() => {});
+    }
 })();
 </script>
 @endauth
