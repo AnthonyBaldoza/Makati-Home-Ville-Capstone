@@ -653,7 +653,19 @@ form.inline {
     margin: 2px 0 0;
     color: var(--muted);
 }
-
+/* Dashboard empty state */
+.feed li.feed-empty {
+    display: block;
+    width: 100%;
+    padding: 16px 0;
+    border-bottom: 0;
+}
+.feed li.feed-empty p {
+    width: 100%;
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
 .table-scroll {
     overflow-x: auto;
 }
@@ -1673,4 +1685,23 @@ a.stat:hover {
         flex-direction: column;
         gap: 10px;
     }
+}
+/* FIX: Dashboard reservation empty state */
+.dash-grid .panel .feed li.feed-empty {
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+    padding: 16px 0 !important;
+}
+
+.dash-grid .panel .feed li.feed-empty p {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0;
+    line-height: 1.6;
+    overflow-wrap: normal;
+    word-break: normal;
 }

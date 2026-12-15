@@ -82,8 +82,10 @@
                         </div>
                     </li>
                 @empty
-                    <li><p>All caught up. No reservations are waiting for review.</p></li>
-                @endforelse
+    <li class="feed-empty">
+        <p>All caught up! No reservations are waiting for review.</p>
+    </li>
+@endforelse
             </ul>
         </section>
 
