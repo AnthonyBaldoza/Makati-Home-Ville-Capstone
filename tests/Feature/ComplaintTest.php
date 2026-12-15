@@ -143,7 +143,7 @@ class ComplaintTest extends TestCase
             ->put(route('complaints.status', $complaint), ['status' => 'Deleted'])
             ->assertSessionHasErrors('status');
 
-        $this->assertSame('Pending', $complaint->fresh()->status);
+        $this->assertSame('Pending', $complaint->fresh()->status); #kumukuha ng bagong version ng model mula sa database.   
     }
 
     public function test_residents_and_facility_staff_cannot_change_the_status(): void
@@ -177,7 +177,7 @@ class ComplaintTest extends TestCase
         $attachment = $complaint->attachments()->firstOrFail();
 
         $this->assertStringStartsWith("complaints/{$complaint->id}/", $attachment->path);
-        Storage::disk('local')->assertExists($attachment->path);
+        Storage::disk('local')->assertExists($attachment->path); #Chine-check kung talagang na-save ang file.
     }
 
     public function test_only_the_owner_and_the_admin_can_download_a_complaint_photo(): void
