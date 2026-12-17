@@ -22,19 +22,19 @@ class ReservationTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
-        $this->seedRoles();
-        $this->facility = $this->makeFacility('Basketball Court');
+        parent::setUp(); #Inihahanda ang testing environment.
+        $this->seedRoles(); #Gumagawa ng required roles.
+        $this->facility = $this->makeFacility('Basketball Court'); #Gumagawa ng Basketball Court facility.
     }
 
-    private function day(int $daysAhead = 5): string
+    private function day(int $daysAhead = 5): string 
     {
         return now()->addDays($daysAhead)->toDateString();
     }
 
     private function payload(array $overrides = []): array
     {
-        return array_merge([
+        return array_merge([ #Gumagamit ng array_merge() para madaling baguhin ang specific fields.
             'facility_id' => $this->facility->id,
             'reservation_date' => $this->day(),
             'start_time' => '10:00',
