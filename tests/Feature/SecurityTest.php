@@ -70,8 +70,8 @@ class SecurityTest extends TestCase
 
         $this->actingAs($resident)->post(route('complaints.store'), ['title' => $payload, 'description' => 'x']);
 
-        $this->assertTrue(Schema::hasTable('users'));                          // nothing was dropped
-        $this->assertDatabaseHas('complaints', ['title' => $payload]);         // saved exactly as typed
+        $this->assertTrue(Schema::hasTable('users'));                          // checking the users table if nothing was dropped
+        $this->assertDatabaseHas('complaints', ['title' => $payload]);         // dapt ordinary text lng ang malicious input, saved exactly as typed
     }
 
     public function test_sql_in_the_login_form_does_not_log_anyone_in(): void
@@ -81,7 +81,7 @@ class SecurityTest extends TestCase
         $this->post('/login', ['email' => "' OR '1'='1", 'password' => "' OR '1'='1", 'role' => 'Resident'])
             ->assertSessionHasErrors('email');
 
-        $this->assertGuest();
+        $this->assertGuest(); #Chine-check kung hindi authenticated ang user.
     }
 
     public function test_sql_in_the_login_password_does_not_bypass_the_check(): void
@@ -113,7 +113,7 @@ class SecurityTest extends TestCase
 
     // ---------------- CSRF: every form carries a token ----------------
 
-    #[DataProvider('pagesWithForms')]
+    #[DataProvider('pagesWithForms')] #Para ma-test ang maraming forms gamit ang iisang test method.
     public function test_forms_contain_a_csrf_token(string $routeName, string $role): void
     {
         $user = $this->makeUser($role);
