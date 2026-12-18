@@ -25,7 +25,7 @@ class AnnouncementController extends Controller
      */
     public function create()
     {
-        return view('announcements.create');
+        return view('announcements.create'); #Ipinapakita ang announcement creation form.
     }
 
     public function store(Request $request)
@@ -48,9 +48,9 @@ class AnnouncementController extends Controller
      */
     public function show(Announcement $announcement)
     {
-        $announcement->load(['user', 'attachments']);
+        $announcement->load(['user', 'attachments']);#kinukuha ang author at ang attachment 
 
-        return view('announcements.show', compact('announcement')); #specified anouncement
+        return view('announcements.show', compact('announcement')); #Ipinapakita ang announcement details.
     }
 
     public function edit(Announcement $announcement)
@@ -105,7 +105,7 @@ class AnnouncementController extends Controller
         return [
             'title' => ['required', 'string', 'max:150'],
             'body' => ['required', 'string'],
-            'media' => ['nullable', 'array', 'max:5'],
+            'media' => ['nullable', 'array', 'max:5'], #Maximum 5 attachments.
             'media.*' => [
                 'file',
                 'mimetypes:image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime',

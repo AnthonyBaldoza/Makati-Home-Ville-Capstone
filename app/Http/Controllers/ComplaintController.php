@@ -73,16 +73,16 @@ class ComplaintController extends Controller
     public function updateStatus(Request $request, Complaint $complaint)
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(Complaint::STATUSES)],
+            'status' => ['required', Rule::in(Complaint::STATUSES)], #Pinapayagan lamang ang valid complaint statuses.
         ]);
 
         $complaint->status = $validated['status'];
-        $statusChanged = $complaint->isDirty('status');
+        $statusChanged = $complaint->isDirty('status'); #Chine-check kung nagbago ang attribute kumpara sa original value na nakuha mula sa database
         $complaint->save();
 
         // Tell the resident who filed it (not when staff changes their own complaint)
-        if ($statusChanged && $complaint->user_id !== $request->user()->id) {
-            $complaint->user->notify(new ComplaintStatusChanged($complaint));
+        if ($statusChanged && $complaint->user_id !== $request->user()->id) { #1. Dapat may actual status change. 2.Hindi dapat ang nag-update ang mismong complaint owner
+            $complaint->user->notify(new ComplaintStatusChanged($complaint)); #Nagpapadala ng notification sa complaint owner gamit ang Laravel Notifications system.
         }
 
         return redirect()->route('complaints.show', $complaint)
