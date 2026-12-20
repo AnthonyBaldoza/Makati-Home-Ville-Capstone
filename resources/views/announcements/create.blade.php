@@ -4,10 +4,10 @@
     <div class="card">
         <h1>New Announcement</h1>
 
-        @if ($errors->any())
+        @if ($errors->any()) <!--Chine-check kung may validation errors mula sa controller.-->
             <ul class="error-list">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                @foreach ($errors->all() as $error) <!- iniisa isa lahat ng errors  -->
+                    <li>{{ $error }}</li> <!- Ipinapakita ang error message. -->
                 @endforeach
             </ul>
         @endif

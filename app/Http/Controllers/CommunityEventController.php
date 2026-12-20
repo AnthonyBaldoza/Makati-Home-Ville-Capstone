@@ -11,7 +11,7 @@ class CommunityEventController extends Controller
     // Sino ang pwedeng mag-add/edit/delete ng events
     private function canManage(): bool
     {
-        $roleName = auth()->user()->role->name ?? '';
+        $roleName = request()->user()?->role->name ?? '';
 
         return in_array($roleName, ['HOA Admin', 'Facility Staff'], true);
     }
@@ -78,7 +78,7 @@ class CommunityEventController extends Controller
         $data = $request->validate($this->rules());
         $this->assertNoOverlap($data);
 
-        $data['created_by'] = auth()->id();
+       $data['created_by'] = $request->user()->id;
 
         return CommunityEvent::create($data);
     }
