@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Notifications\ComplaintStatusChanged;
+use App\Notifications\ComplaintSubmitted;
 use App\Models\Complaint;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 
 class ComplaintController extends Controller
@@ -39,7 +42,7 @@ class ComplaintController extends Controller
             ],
         ]);
 
-        DB::transaction(function () use ($request, $validated) {
+        $complaint = DB::transaction(function () use ($request, $validated) {
             $complaint = $request->user()->complaints()
                 ->create(Arr::only($validated, ['title', 'description']));
 
@@ -51,7 +54,15 @@ class ComplaintController extends Controller
                     'size' => $file->getSize(),
                 ]);
             }
+
+            return $complaint;
         });
+
+        // Tell every HOA Admin (except the person who filed it) after the data is saved
+        $admins = User::whereHas('role', fn ($q) => $q->where('name', 'HOA Admin'))
+            ->where('id', '!=', $request->user()->id)
+            ->get();
+        Notification::send($admins, new ComplaintSubmitted($complaint));
 
         return redirect()->route('complaints.index')
             ->with('success', 'Complaint submitted.');
