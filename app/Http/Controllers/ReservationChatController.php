@@ -23,7 +23,7 @@ class ReservationChatController extends Controller
     /** Listahan ng threads. Resident = isang thread (HOA/Staff). Staff = lahat ng residents. */
     public function threads()
     {
-        $me = auth()->user();
+        $me = request()->user();
 
         if (! SlotRules::isStaff($me)) {
             $last = ReservationChatMessage::where('resident_id', $me->id)->latest('id')->first();
@@ -69,7 +69,7 @@ class ReservationChatController extends Controller
 
     public function messages(int $resident)
     {
-        $me = auth()->user();
+        $me = request()->user();
         $this->authorizeThread($me, $resident);
 
         ReservationChatMessage::where('resident_id', $resident)
@@ -106,7 +106,7 @@ class ReservationChatController extends Controller
     /** Lahat ng na-send na attachment sa thread (para sa Media at Files). */
     public function attachments(int $resident)
     {
-        $this->authorizeThread(auth()->user(), $resident);
+        $this->authorizeThread(request()->user(), $resident);
 
         $items = ReservationChatMessage::with('sender:id,name')
             ->where('resident_id', $resident)
@@ -133,7 +133,7 @@ class ReservationChatController extends Controller
 
     public function send(Request $request, int $resident)
     {
-        $me = auth()->user();
+        $me = request()->user();
         $this->authorizeThread($me, $resident);
 
         $request->validate([
@@ -198,7 +198,7 @@ class ReservationChatController extends Controller
     /** I-edit ang sariling message. */
     public function update(Request $request, ReservationChatMessage $message)
     {
-        if ($message->sender_id !== auth()->id()) {
+        if ($message->sender_id !== request()->user()->id) {
             abort(403, 'Sarili mo lang na message ang pwede mong i-edit.');
         }
         if ($message->deleted_at) {
@@ -219,7 +219,7 @@ class ReservationChatController extends Controller
     /** I-unsend ang sariling message (pati attachment). */
     public function destroy(ReservationChatMessage $message)
     {
-        if ($message->sender_id !== auth()->id()) {
+        if ($message->sender_id !== request()->user()->id) {
             abort(403, 'Sarili mo lang na message ang pwede mong i-unsend.');
         }
 
@@ -241,7 +241,7 @@ class ReservationChatController extends Controller
     /** Ipakita/i-download ang attachment (para lang sa kasali sa usapan). */
     public function file(ReservationChatMessage $message)
     {
-        $me = auth()->user();
+        $me = request()->user();
         $this->authorizeThread($me, (int) $message->resident_id);
 
         if ($message->deleted_at || ! $message->attachment_path || ! Storage::disk('local')->exists($message->attachment_path)) {
@@ -291,7 +291,7 @@ class ReservationChatController extends Controller
         };
     }
 
-    private function authorizeThread($me, int $resident): void
+    private function authorizeThread(User $me, int $resident): void
     {
         if (! SlotRules::isStaff($me) && $me->id !== $resident) {
             abort(403, 'Hindi mo pwedeng buksan ang usapan ng ibang resident.');
