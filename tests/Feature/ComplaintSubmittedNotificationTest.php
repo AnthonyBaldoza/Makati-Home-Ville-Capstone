@@ -29,7 +29,7 @@ class ComplaintSubmittedNotificationTest extends TestCase
         $this->actingAs($resident)->post(route('complaints.store'), [
             'title' => 'Broken streetlight',
             'description' => 'Near block 4.',
-        ])->assertRedirect(route('complaints.index'));
+        ])->assertRedirect(route('complaints.index')); #Chine-check kung pagkatapos ng submission ay nire-redirect sa complaints list.
 
         foreach ([$adminOne, $adminTwo] as $admin) {
             $this->assertSame(1, $admin->unreadNotifications()->count());
@@ -50,7 +50,7 @@ class ComplaintSubmittedNotificationTest extends TestCase
             'description' => 'Late at night.',
         ]);
 
-        $notification = $admin->unreadNotifications->first();
+        $notification = $admin->unreadNotifications->first(); #Kinukuha ang unang unread notification ng Admin.
 
         $this->actingAs($admin)
             ->post(route('notifications.read', $notification->id))

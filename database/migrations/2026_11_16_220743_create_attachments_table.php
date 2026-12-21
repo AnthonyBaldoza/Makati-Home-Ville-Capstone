@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('attachments', function (Blueprint $table) {
-            $table->id();
+            $table->id(); #Auto incrementing primary key
             $table->foreignId('announcement_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('complaint_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('path');

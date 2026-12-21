@@ -146,13 +146,13 @@ class AnnouncementCrudTest extends TestCase
             'media' => [UploadedFile::fake()->image('notice.jpg', 300, 300)],
         ]);
 
-        $announcement = Announcement::firstOrFail();
-        $attachment = $announcement->attachments()->firstOrFail();
-        $this->assertTrue(Storage::disk('local')->exists($attachment->path));
+        $announcement = Announcement::firstOrFail(); #Kinukuha ang announcement mula database
+        $attachment = $announcement->attachments()->firstOrFail(); #Kinukuha ang related attachment.
+        $this->assertTrue(Storage::disk('local')->exists($attachment->path)); #Chine-check kung existing ang physical file bago mag-delete.
 
         $this->actingAs($admin)->delete(route('announcements.destroy', $announcement));
 
-        $this->assertDatabaseMissing('attachments', ['id' => $attachment->id]); // ON DELETE CASCADE
+        $this->assertDatabaseMissing('attachments', ['id' => $attachment->id]); #chinecheck kung nabura na ang attachment sa may datbase 
         $this->assertFalse(Storage::disk('local')->exists($attachment->path));              // and the file is removed too
     }
 
@@ -192,12 +192,12 @@ class AnnouncementCrudTest extends TestCase
             'media' => [$photo],
         ])->assertRedirect(route('announcements.index'));
 
-        $attachment = Attachment::firstOrFail();
-
+        $attachment = Attachment::firstOrFail(); #Kinukuha ang saved attachment record.
+ 
         $this->assertSame('road.png', $attachment->original_name);
         $this->assertSame('image/png', $attachment->mime_type);
         $this->assertNotSame('road.png', basename($attachment->path)); // stored under a random name
-        $this->assertTrue(Storage::disk('local')->exists($attachment->path));
+        $this->assertTrue(Storage::disk('local')->exists($attachment->path)); #Chine-check kung existing ang uploaded file.
     }
 
     public function test_a_file_that_is_not_an_image_or_video_is_rejected(): void
