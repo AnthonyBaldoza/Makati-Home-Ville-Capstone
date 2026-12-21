@@ -43,7 +43,7 @@ class ReservationTest extends TestCase
         ], $overrides);
     }
 
-    private function reservationFor($user, string $status = 'Pending', array $overrides = []): Reservation
+    private function reservationFor(\App\Models\User $user, string $status = 'Pending', array $overrides = []): Reservation
     {
         $reservation = new Reservation(array_merge([
             'facility_id' => $this->facility->id,
