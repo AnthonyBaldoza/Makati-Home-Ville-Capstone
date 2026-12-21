@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
 {
     Schema::create('community_events', function (Blueprint $table) {
-        $table->id();
+        $table->id(); 
         $table->string('title');
         $table->string('type'); // meeting, cleanup, seminar, barangay
         $table->text('description')->nullable();

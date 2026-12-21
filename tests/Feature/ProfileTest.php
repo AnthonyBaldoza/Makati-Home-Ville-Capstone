@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\MakesUploads;
 use Tests\Concerns\MakesUsers;
@@ -18,7 +19,7 @@ class ProfileTest extends TestCase
     {
         parent::setUp();
         $this->seedRoles();
-        Storage::fake('local');
+        Storage::fake('local'); 
     }
 
     private function form(array $overrides = []): array
@@ -100,7 +101,7 @@ class ProfileTest extends TestCase
 
         $this->assertStringStartsWith("avatars/{$user->id}/", $path);
         $this->assertStringNotContainsString('my face', $path); // the client's file name is never used
-        Storage::disk('local')->assertExists($path);
+        $this->assertTrue(Storage::disk('local')->exists($path));
     }
 
     public function test_a_new_picture_replaces_and_deletes_the_old_one(): void
@@ -112,7 +113,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user)->put(route('profile.update'), $this->form(['avatar' => UploadedFile::fake()->image('b.png', 200, 200)]));
 
         $this->assertNotSame($oldPath, $user->fresh()->avatar_path);
-        Storage::disk('local')->assertMissing($oldPath);
+        $this->assertFalse(Storage::disk('local')->exists($oldPath));
     }
 
     public function test_the_picture_can_be_removed(): void
@@ -124,7 +125,7 @@ class ProfileTest extends TestCase
         $this->actingAs($user)->put(route('profile.update'), $this->form(['remove_avatar' => '1']));
 
         $this->assertNull($user->fresh()->avatar_path);
-        Storage::disk('local')->assertMissing($path);
+        $this->assertFalse(Storage::disk('local')->exists($path));
     }
 
     public function test_a_php_file_renamed_to_jpg_is_rejected(): void
@@ -158,7 +159,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($this->makeUser())->get(route('avatars.show', $user))->assertOk();
 
-        auth()->logout();
+        Auth::logout();
         $this->get(route('avatars.show', $user))->assertRedirect('/login');
     }
 
