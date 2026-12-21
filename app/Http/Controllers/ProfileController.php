@@ -76,7 +76,7 @@ class ProfileController extends Controller
         abort_unless($user->avatar_path && Storage::disk('local')->exists($user->avatar_path), 404);
 
         return response()->file(Storage::disk('local')->path($user->avatar_path), [
-            'Content-Type' => Storage::disk('local')->mimeType($user->avatar_path),
+            'Content-Type' => mime_content_type(Storage::disk('local')->path($user->avatar_path)) ?: 'application/octet-stream',
             'Cache-Control' => 'private, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);

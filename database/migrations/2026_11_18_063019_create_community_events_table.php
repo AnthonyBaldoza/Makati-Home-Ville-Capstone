@@ -19,7 +19,7 @@ return new class extends Migration
         $table->string('location')->nullable();
         $table->timestamp('start_at');
         $table->timestamp('end_at')->nullable();
-        $table->foreignId('created_by')->constrained('users')->cascadeOnDelete();
+        $table->foreignId('created_by')->constrained('users')->cascadeOnDelete(); #Gumagawa ng column para sa ID ng user na gumawa ng event.
         $table->timestamps();
 
         $table->index('start_at');
