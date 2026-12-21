@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Complaint;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -25,7 +26,7 @@ class ComplaintTest extends TestCase
         Storage::fake('local');
     }
 
-    private function complaintBy($user, array $attributes = []): Complaint
+    private function complaintBy(User $user, array $attributes = []): Complaint
     {
         return $user->complaints()->create(array_merge(
             ['title' => 'Broken street light', 'description' => 'The light on Block 4 is off.'],
@@ -160,7 +161,7 @@ class ComplaintTest extends TestCase
 
     // ---------------- Attachments are private ----------------
 
-    private function complaintWithPhoto($owner): Complaint
+    private function complaintWithPhoto(User $owner): Complaint
     {
         $this->actingAs($owner)->post(route('complaints.store'), [
             'title' => 'With photo',
@@ -177,7 +178,7 @@ class ComplaintTest extends TestCase
         $attachment = $complaint->attachments()->firstOrFail();
 
         $this->assertStringStartsWith("complaints/{$complaint->id}/", $attachment->path);
-        Storage::disk('local')->assertExists($attachment->path); #Chine-check kung talagang na-save ang file.
+        $this->assertTrue(Storage::disk('local')->exists($attachment->path)); #Chine-check kung talagang na-save ang file.
     }
 
     public function test_only_the_owner_and_the_admin_can_download_a_complaint_photo(): void
@@ -194,7 +195,9 @@ class ComplaintTest extends TestCase
     {
         $attachment = $this->complaintWithPhoto($this->makeUser())->attachments()->firstOrFail();
 
-        auth()->logout();
+        /** @var \Illuminate\Contracts\Auth\StatefulGuard $guard */
+        $guard = auth()->guard();
+        $guard->logout();
         $this->get(route('attachments.show', $attachment))->assertRedirect('/login');
     }
 

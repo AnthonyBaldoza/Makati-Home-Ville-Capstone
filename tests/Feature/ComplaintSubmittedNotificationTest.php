@@ -16,8 +16,8 @@ class ComplaintSubmittedNotificationTest extends TestCase
 
     protected function setUp(): void
     {
-        parent::setUp();
-        $this->seedRoles();
+        parent::setUp(); 
+        $this->seedRoles(); 
     }
 
     public function test_filing_a_complaint_notifies_every_hoa_admin(): void

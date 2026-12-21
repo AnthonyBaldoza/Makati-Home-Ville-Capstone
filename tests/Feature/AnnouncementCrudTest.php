@@ -148,12 +148,12 @@ class AnnouncementCrudTest extends TestCase
 
         $announcement = Announcement::firstOrFail();
         $attachment = $announcement->attachments()->firstOrFail();
-        Storage::disk('local')->assertExists($attachment->path);
+        $this->assertTrue(Storage::disk('local')->exists($attachment->path));
 
         $this->actingAs($admin)->delete(route('announcements.destroy', $announcement));
 
         $this->assertDatabaseMissing('attachments', ['id' => $attachment->id]); // ON DELETE CASCADE
-        Storage::disk('local')->assertMissing($attachment->path);              // and the file is removed too
+        $this->assertFalse(Storage::disk('local')->exists($attachment->path));              // and the file is removed too
     }
 
     // ---------------- Who is allowed ----------------
@@ -197,7 +197,7 @@ class AnnouncementCrudTest extends TestCase
         $this->assertSame('road.png', $attachment->original_name);
         $this->assertSame('image/png', $attachment->mime_type);
         $this->assertNotSame('road.png', basename($attachment->path)); // stored under a random name
-        Storage::disk('local')->assertExists($attachment->path);
+        $this->assertTrue(Storage::disk('local')->exists($attachment->path));
     }
 
     public function test_a_file_that_is_not_an_image_or_video_is_rejected(): void
