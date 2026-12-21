@@ -30,7 +30,7 @@ class SecurityTest extends TestCase
     {
         $admin = $this->makeUser('HOA Admin');
         $announcement = $admin->announcements()->create([
-            'title' => '<script>alert("xss")</script>',
+            'title' => '<script>alert("xss")</script>', #Gumagawa ng announcement na may malicious-looking HTML.
             'body' => '<img src=x onerror=alert(1)>',
         ]);
 
@@ -45,11 +45,11 @@ class SecurityTest extends TestCase
     public function test_html_in_a_complaint_title_is_escaped_in_the_list(): void
     {
         $resident = $this->makeUser();
-        $resident->complaints()->create(['title' => '<b onmouseover=alert(1)>hover</b>', 'description' => 'x']);
+        $resident->complaints()->create(['title' => '<b onmouseover=alert(1)>hover</b>', 'description' => 'x']); #Gumagawa ng complaint na may HTML event handler.
 
         $this->actingAs($resident)->get(route('complaints.index'))
-            ->assertDontSee('<b onmouseover=alert(1)>', false)
-            ->assertSee('&lt;b onmouseover=alert(1)&gt;', false);
+            ->assertDontSee('<b onmouseover=alert(1)>', false) #Hindi dapat lumabas ang raw HTML tag.
+            ->assertSee('&lt;b onmouseover=alert(1)&gt;', false); #Dapat escaped ang HTML.                                                                  
     }
 
     public function test_a_name_with_html_is_escaped_in_the_navigation(): void
@@ -182,15 +182,15 @@ class SecurityTest extends TestCase
     {
         // Only the HOA Admin may see every complaint, so Facility Staff must not see the totals
         $this->actingAs($this->makeUser('Facility Staff'))->get('/')->assertDontSee('Complaints by status');
-        $this->actingAs($this->makeUser('HOA Admin'))->get('/')->assertSee('Complaints by status');
+        $this->actingAs($this->makeUser('HOA Admin'))->get('/')->assertSee('Complaints by status'); 
     }
 
     public function test_passwords_are_never_in_the_serialized_user(): void
     {
         // #[Hidden] keeps the password out of JSON and array output
-        $array = $this->makeUser()->toArray();
+        $array = $this->makeUser()->toArray(); #Ginagawang array ang User model.
 
-        $this->assertArrayNotHasKey('password', $array);
+        $this->assertArrayNotHasKey('password', $array); 
         $this->assertArrayNotHasKey('remember_token', $array);
     }
 }

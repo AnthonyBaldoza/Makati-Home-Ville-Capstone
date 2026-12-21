@@ -22,10 +22,10 @@ class ProfileTest extends TestCase
         Storage::fake('local'); 
     }
 
-    private function form(array $overrides = []): array
+    private function form(array $overrides = []): array #Gumagawa ng reusable profile form data.
     {
-        return array_merge([
-            'name' => 'Maria Santos',
+        return array_merge([ 
+            'name' => 'Maria Santos', 
             'block' => '4',
             'lot' => '12',
             'mobile_number' => '09171234567',
@@ -53,16 +53,16 @@ class ProfileTest extends TestCase
             'role_id' => $adminRoleId,
         ]));
 
-        $user->refresh();
+        $user->refresh(); #reload
         $this->assertSame('maria@example.com', $user->email);
         $this->assertSame('Resident', $user->role->name);
     }
 
-    #[DataProvider('invalidDetails')]
-    public function test_invalid_details_are_rejected(array $overrides, string $errorField): void
+    #[DataProvider('invalidDetails')] 
+    public function test_invalid_details_are_rejected(array $overrides, string $errorField): void 
     {
         $this->actingAs($this->makeUser())->put(route('profile.update'), $this->form($overrides))
-            ->assertSessionHasErrors($errorField);
+            ->assertSessionHasErrors($errorField); #check kung may validation error 
     }
 
     public static function invalidDetails(): array
@@ -97,34 +97,34 @@ class ProfileTest extends TestCase
             'avatar' => UploadedFile::fake()->image('my face.png', 300, 300),
         ]))->assertSessionHasNoErrors();
 
-        $path = $user->fresh()->avatar_path;
+        $path = $user->fresh()->avatar_path; #kinukuha and update avatar path sa database
 
-        $this->assertStringStartsWith("avatars/{$user->id}/", $path);
+        $this->assertStringStartsWith("avatars/{$user->id}/", $path); #chinecheck kung nasa tamang specific folder naba ang avatar
         $this->assertStringNotContainsString('my face', $path); // the client's file name is never used
-        $this->assertTrue(Storage::disk('local')->exists($path));
+        $this->assertTrue(Storage::disk('local')->exists($path)); #chinecheck kung existing yung physical image sa fake storage
     }
 
     public function test_a_new_picture_replaces_and_deletes_the_old_one(): void
     {
         $user = $this->makeUser();
         $this->actingAs($user)->put(route('profile.update'), $this->form(['avatar' => UploadedFile::fake()->image('a.png', 200, 200)]));
-        $oldPath = $user->fresh()->avatar_path;
+        $oldPath = $user->fresh()->avatar_path; #Ini-store ang original avatar path.
 
         $this->actingAs($user)->put(route('profile.update'), $this->form(['avatar' => UploadedFile::fake()->image('b.png', 200, 200)]));
 
-        $this->assertNotSame($oldPath, $user->fresh()->avatar_path);
-        $this->assertFalse(Storage::disk('local')->exists($oldPath));
+        $this->assertNotSame($oldPath, $user->fresh()->avatar_path); #Chine-check kung nagbago ang avatar path.
+        $this->assertFalse(Storage::disk('local')->exists($oldPath)); #Chine-check kung nabura ang lumang physical file.
     }
 
     public function test_the_picture_can_be_removed(): void
     {
         $user = $this->makeUser();
         $this->actingAs($user)->put(route('profile.update'), $this->form(['avatar' => UploadedFile::fake()->image('a.png', 200, 200)]));
-        $path = $user->fresh()->avatar_path;
+        $path = $user->fresh()->avatar_path; #Ini-store ang file path.
 
         $this->actingAs($user)->put(route('profile.update'), $this->form(['remove_avatar' => '1']));
 
-        $this->assertNull($user->fresh()->avatar_path);
+        $this->assertNull($user->fresh()->avatar_path); #expected na dapat wala na yung avatar
         $this->assertFalse(Storage::disk('local')->exists($path));
     }
 
