@@ -26,7 +26,7 @@ class AnnouncementCrudTest extends TestCase
         Storage::fake('local'); // uploads go to a temporary folder, not storage/app/private
     }
 
-    private function announcement(array $attributes = []): Announcement
+    private function announcement(array $attributes = []): Announcement #nagawa ng sample announcement
     {
         $author = $this->makeUser('HOA Admin');
 
@@ -42,9 +42,9 @@ class AnnouncementCrudTest extends TestCase
     {
         $admin = $this->makeUser('HOA Admin');
 
-        $this->actingAs($admin)
+        $this->actingAs($admin) #nag sisismulate na naka login na admin 
             ->post(route('announcements.store'), ['title' => 'Clean-up drive', 'body' => 'Bring gloves.'])
-            ->assertRedirect(route('announcements.index'))
+            ->assertRedirect(route('announcements.index')) #chineccheck natin kung na redirect nma sa may annoucment list 
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('announcements', [ #Tine-test din kung talagang na-save ang announcement sa database at tama ang author.
@@ -74,7 +74,7 @@ class AnnouncementCrudTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('announcements.store'), ['title' => '', 'body' => ''])
-            ->assertSessionHasErrors(['title', 'body']);
+            ->assertSessionHasErrors(['title', 'body']); #Chine-check kung may validation errors sa parehong fields.
 
         $this->assertDatabaseCount('announcements', 0);
     }
@@ -84,7 +84,7 @@ class AnnouncementCrudTest extends TestCase
         $admin = $this->makeUser('HOA Admin');
 
         $this->actingAs($admin)
-            ->post(route('announcements.store'), ['title' => str_repeat('a', 151), 'body' => 'Text'])
+            ->post(route('announcements.store'), ['title' => str_repeat('a', 151), 'body' => 'Text']) #gumagawa ng 151 letters na a
             ->assertSessionHasErrors('title');
     }
 
@@ -99,7 +99,7 @@ class AnnouncementCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Water interruption');
 
-        $this->actingAs($resident)->get(route('announcements.show', $announcement))
+        $this->actingAs($resident)->get(route('announcements.show', $announcement)) #binubuksan ang specific announcement 
             ->assertOk()
             ->assertSee('No water on Saturday morning.');
     }
