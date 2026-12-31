@@ -927,26 +927,37 @@ form.inline {
 .has-sidebar .container {
     max-width: 1240px;
     margin: 0 auto;
-    padding: 0 24px 28px;
+    padding: 0 24px 96px; /* room at the bottom so the floating chat button never covers content */
 }
 
 .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
     margin-bottom: 16px;
 }
+/* every card has the same layout: label on top, number + icon on one row, hint below */
 .stat {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "label icon" "value icon" "hint icon";
-    align-content: start;
+    grid-template-areas:
+        "label label"
+        "value icon"
+        "hint hint";
+    grid-template-rows: auto auto 1fr;
+    align-items: center;
+    row-gap: 4px;
     column-gap: 12px;
+    min-width: 0;
     padding: 18px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
     color: var(--ink);
+}
+/* the Blade file wraps the three texts in one div; let them sit directly in the grid */
+.stat > div {
+    display: contents;
 }
 a.stat:hover {
     text-decoration: none;
@@ -958,8 +969,10 @@ a.stat:hover {
 }
 .stat-label {
     grid-area: label;
+    align-self: start;
     color: var(--muted);
     font-size: 0.95rem;
+    line-height: 1.3;
 }
 .stat-value {
     grid-area: value;
@@ -969,14 +982,30 @@ a.stat:hover {
 }
 .stat-hint {
     grid-area: hint;
+    align-self: start;
     color: var(--muted);
     font-size: 0.85rem;
+    line-height: 1.3;
+}
+/* on narrower screens a label or hint may wrap, so reserve two lines to keep every card even */
+@media (max-width: 1500px) {
+    .stat-label,
+    .stat-hint {
+        min-height: 2.6em;
+    }
+}
+@media (max-width: 600px) {
+    .stat-label,
+    .stat-hint {
+        min-height: 0;
+    }
 }
 .stat-icon {
     display: grid;
     place-items: center;
     grid-area: icon;
     align-self: center;
+    justify-self: end;
     width: 46px;
     height: 46px;
     border-radius: 12px;
@@ -1060,7 +1089,7 @@ a.stat:hover {
         padding: 0 16px;
     }
     .has-sidebar .container {
-        padding: 0 16px 24px;
+        padding: 0 16px 96px;
     }
     /* the brand/user row rules above are for the resident top bar only */
     .has-sidebar .shell-user {
