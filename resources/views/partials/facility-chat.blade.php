@@ -7,7 +7,8 @@
     #chatPanel { position:fixed; right:20px; bottom:88px; width:380px; max-width:calc(100vw - 24px); height:540px; max-height:calc(100vh - 110px); background:#fff; color:#1b2b24; border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.28); display:none; flex-direction:column; z-index:900; overflow:hidden; }
     #chatPanel.open { display:flex; }
     .ch-head { background:#1f4d3d; color:#fff; padding:12px 14px; display:flex; align-items:center; gap:8px; font-weight:700; }
-    .ch-head button { background:none; border:none; color:#fff; cursor:pointer; font-size:18px; }
+    .ch-head button { background:none; border:none; color:#fff; cursor:pointer; font-size:16px; width:34px; height:34px; padding:0; border-radius:8px; place-items:center; flex:none; }
+    .ch-head button:hover { background:rgba(255,255,255,.15); }
     .ch-list, .ch-msgs { flex:1; overflow:auto; padding:10px; background:#f5f8f6; }
     .ch-thread { padding:10px; background:#fff; border-radius:8px; margin-bottom:8px; cursor:pointer; border:1px solid #e1e8e4; }
     .ch-thread b { display:block; } .ch-thread small { color:#667; }
@@ -22,13 +23,20 @@
     .ch-m a.ch-file { display:block; padding:8px 10px; background:rgba(255,255,255,.18); border:1px solid rgba(128,128,128,.4); border-radius:8px; color:inherit; margin-bottom:4px; text-decoration:underline; }
     .ch-acts { margin-top:4px; }
     .ch-acts button { background:none; border:none; color:inherit; font-size:12px; cursor:pointer; text-decoration:underline; padding:2px 10px 0 0; }
+    .ch-form button { margin:0; box-sizing:border-box; }
     .ch-form { display:flex; gap:6px; padding:8px; border-top:1px solid #e1e8e4; align-items:center; background:#fff; }
-    .ch-form input[type=text] { flex:1; min-width:0; padding:9px; border:1px solid #cbd5d0; border-radius:8px; font:inherit; }
-    .ch-ic { background:#e8f1ed; border:1px solid #1f4d3d; color:#1f4d3d; border-radius:8px; width:38px; height:38px; font-size:18px; cursor:pointer; flex:none; }
+    .ch-form input[type=text] { flex:1; width:auto; min-width:0; margin:0; height:38px; box-sizing:border-box; padding:0 12px; border:1px solid #cbd5d0; border-radius:8px; font:inherit; font-size:14px; }
+    .ch-form input[type=text]:focus { outline:2px solid #1f4d3d; outline-offset:0; border-color:#1f4d3d; }
+    .ch-ic { background:#e8f1ed; border:1px solid #1f4d3d; color:#1f4d3d; border-radius:8px; width:38px; height:38px; padding:0; display:grid; place-items:center; font-size:16px; cursor:pointer; flex:none; }
+    .ch-ic:hover:not(:disabled) { background:#d7e8e0; }
+    .ch-ic:disabled { opacity:.5; cursor:default; }
+    .ch-form .ch-btn { height:38px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
     .ch-note { display:none; background:#fde8e8; color:#9b1c1c; font-size:12px; padding:6px 10px; }
     .ch-prev { display:none; padding:6px 10px; background:#fff8e1; border-top:1px solid #e1e8e4; font-size:13px; align-items:center; gap:8px; }
     .ch-prev img { height:36px; border-radius:6px; }
     .ch-prev button { margin-left:auto; background:none; border:none; font-size:16px; cursor:pointer; color:#9b1c1c; }
+    .ch-prev > i { color:#1f4d3d; font-size:20px; }
+    .ch-acts button i, .ch-m a.ch-file i, .ch-item a i { margin-right:5px; }
     .ch-rec { display:none; gap:8px; padding:10px; border-top:1px solid #e1e8e4; align-items:center; background:#fff; }
     .ch-rec .dot { width:12px; height:12px; border-radius:50%; background:#dc2626; animation:chblink 1s infinite; }
     @keyframes chblink { 50% { opacity:.2; } }
@@ -57,10 +65,10 @@
 </button>
 <div id="chatPanel">
     <div class="ch-head">
-        <button type="button" id="chBack" style="display:none" title="Bumalik">←</button>
+        <button type="button" id="chBack" style="display:none" title="Bumalik" aria-label="Bumalik"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <span id="chTitle" style="flex:1">Facility Chat</span>
         <button type="button" id="chGalBtn" style="display:none" title="Media at Files" aria-label="Media at Files"><i class="fa-solid fa-images" aria-hidden="true"></i></button>
-        <button type="button" id="chClose" title="Isara">✕</button>
+        <button type="button" id="chClose" title="Isara" aria-label="Isara"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="ch-list" id="chList"></div>
     <div class="ch-msgs" id="chMsgs" style="display:none"></div>
@@ -74,10 +82,10 @@
     <div class="ch-note" id="chNote"></div>
     <div class="ch-prev" id="chPreview"></div>
     <div class="ch-form" id="chForm" style="display:none">
-        <button type="button" class="ch-ic" id="chAttach" title="Mag-attach ng photo, video, o file">📎</button>
+        <button type="button" class="ch-ic" id="chAttach" title="Mag-attach ng photo, video, o file" aria-label="Mag-attach ng file"><i class="fa-solid fa-file" aria-hidden="true"></i></button>
         <input type="file" id="chFile" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
         <input type="text" id="chInput" maxlength="1000" placeholder="Mag-type ng message...">
-        <button type="button" class="ch-ic" id="chMic" title="Mag-record ng voice message">🎤</button>
+        <button type="button" class="ch-ic" id="chMic" title="Mag-record ng voice message" aria-label="Mag-record ng voice message"><i class="fa-solid fa-microphone" aria-hidden="true"></i></button>
         <button type="button" class="ch-btn" id="chSend">Send</button>
     </div>
     <div class="ch-rec" id="chRec">
@@ -189,14 +197,14 @@
                 '<a href="' + esc(a.url) + '" target="_blank" title="' + esc(a.sender + ', ' + a.date) + '">' +
                 (a.kind === 'image'
                     ? '<img src="' + esc(a.url) + '" alt="' + esc(a.name) + '" loading="lazy">'
-                    : '<video src="' + esc(a.url) + '" preload="metadata" muted></video><span>▶</span>') +
+                    : '<video src="' + esc(a.url) + '" preload="metadata" muted></video><span><i class="fa-solid fa-play" aria-hidden="true"></i></span>') +
                 '</a>').join('') + '</div>';
         } else if (list.length) {
             html = list.map((a) =>
                 '<div class="ch-item">' +
                 (a.kind === 'audio'
                     ? '<audio src="' + esc(a.url) + '" controls preload="none"></audio>'
-                    : '<a href="' + esc(a.url) + '" target="_blank">📄 ' + esc(a.name) + '</a>') +
+                    : '<a href="' + esc(a.url) + '" target="_blank"><i class="fa-solid fa-file" aria-hidden="true"></i>' + esc(a.name) + '</a>') +
                 '<small>' + esc(a.sender) + ' · ' + esc(a.date) + ' · ' + size(a.size) + '</small></div>').join('');
         }
         $('#chGalBody').innerHTML = html;
@@ -214,7 +222,7 @@
         $('#chForm').style.display = 'none';
         $('#chGal').style.display = 'flex';
         $('#chGalBtn').style.display = 'none';
-        $('#chBack').style.display = 'inline';
+        $('#chBack').style.display = 'grid';
         renderGallery();
     }
     $('#chGalBtn').addEventListener('click', openGallery);
@@ -233,10 +241,10 @@
 
     function openThread(id, name) {
         cancelRec(); cancelEdit(); clearPending(); hideGallery();
-        $('#chGalBtn').style.display = 'inline';
+        $('#chGalBtn').style.display = 'grid';
         curThread = id; lastSig = null;
         $('#chTitle').textContent = name;
-        $('#chBack').style.display = IS_STAFF ? 'inline' : 'none';
+        $('#chBack').style.display = IS_STAFF ? 'grid' : 'none';
         $('#chList').style.display = 'none';
         $('#chMsgs').style.display = 'block';
         $('#chForm').style.display = 'flex';
@@ -260,13 +268,13 @@
             if (a.kind === 'image') inner += '<a href="' + u + '" target="_blank"><img src="' + u + '" alt="' + esc(a.name) + '"></a>';
             else if (a.kind === 'video') inner += '<video src="' + u + '" controls preload="metadata"></video>';
             else if (a.kind === 'audio') inner += '<audio src="' + u + '" controls preload="metadata"></audio>';
-            else inner += '<a class="ch-file" href="' + u + '" target="_blank">📄 ' + esc(a.name) + ' (' + size(a.size) + ')</a>';
+            else inner += '<a class="ch-file" href="' + u + '" target="_blank"><i class="fa-solid fa-file" aria-hidden="true"></i>' + esc(a.name) + ' (' + size(a.size) + ')</a>';
         }
         if (m.body) inner += '<div>' + esc(m.body) + '</div>';
         const meta = '<small>' + (m.mine ? '' : esc(m.sender) + ' · ') + esc(m.time) + (m.edited ? ' · edited' : '') + '</small>';
         const acts = m.mine
-            ? '<div class="ch-acts">' + (m.body ? '<button type="button" data-ch="edit" data-id="' + m.id + '">✏️ Edit</button>' : '') +
-              '<button type="button" data-ch="del" data-id="' + m.id + '">🗑 Unsend</button></div>'
+            ? '<div class="ch-acts">' + (m.body ? '<button type="button" data-ch="edit" data-id="' + m.id + '"><i class="fa-solid fa-pen" aria-hidden="true"></i>Edit</button>' : '') +
+              '<button type="button" data-ch="del" data-id="' + m.id + '"><i class="fa-solid fa-trash" aria-hidden="true"></i>Unsend</button></div>'
             : '';
         return '<div class="ch-m ' + cls + '">' + inner + meta + acts + '</div>';
     }
@@ -279,7 +287,7 @@
             if (sig !== lastSig) {
                 const box = $('#chMsgs');
                 box.innerHTML = d.messages.length ? d.messages.map(bubble).join('')
-                    : '<p style="color:#667;font-size:14px">Wala pang message. Mag-hi na! 👋</p>';
+                    : '<p style="color:#667;font-size:14px">Wala pang message. Mag-hi na!</p>';
                 box.scrollTop = box.scrollHeight;
                 lastSig = sig;
             }
@@ -309,7 +317,7 @@
         $('#chAttach').disabled = true; $('#chMic').disabled = true;
         const p = $('#chPreview');
         p.style.display = 'flex';
-        p.innerHTML = '<span>✏️ Ine-edit mo ang message</span><button type="button" id="chCancelEdit" title="Cancel">✕</button>';
+        p.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ine-edit mo ang message</span><button type="button" id="chCancelEdit" title="Cancel" aria-label="Cancel"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
         $('#chCancelEdit').addEventListener('click', cancelEdit);
     }
     function cancelEdit() {
@@ -328,8 +336,8 @@
         pendingFile = file;
         const p = $('#chPreview');
         p.style.display = 'flex';
-        const thumb = file.type.startsWith('image/') ? '<img src="' + URL.createObjectURL(file) + '" alt="">' : '📎';
-        p.innerHTML = thumb + '<span>' + esc(file.name) + ' (' + size(file.size) + ')</span><button type="button" id="chClearFile" title="Alisin">✕</button>';
+        const thumb = file.type.startsWith('image/') ? '<img src="' + URL.createObjectURL(file) + '" alt="">' : '<i class="fa-solid fa-file" aria-hidden="true"></i>';
+        p.innerHTML = thumb + '<span>' + esc(file.name) + ' (' + size(file.size) + ')</span><button type="button" id="chClearFile" title="Alisin" aria-label="Alisin"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
         $('#chClearFile').addEventListener('click', clearPending);
     }
     function clearPending() {
