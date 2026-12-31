@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\CommunityEvent;
 use App\Models\Complaint;
 use App\Models\Reservation;
 use App\Models\User;
@@ -33,7 +34,15 @@ class HomeController extends Controller
             ->take(5)
             ->get();
 
-        return view('home', compact('isAdmin', 'announcements', 'complaints'));
+        // Events that have not ended yet, soonest first
+        $upcomingEvents = CommunityEvent::where(fn ($q) => $q
+                ->where('end_at', '>=', now())
+                ->orWhere(fn ($q2) => $q2->whereNull('end_at')->where('start_at', '>=', now())))
+            ->orderBy('start_at')
+            ->take(4)
+            ->get();
+
+        return view('home', compact('isAdmin', 'announcements', 'complaints', 'upcomingEvents'));
     }
 
     private function staffDashboard(User $user, bool $isAdmin)

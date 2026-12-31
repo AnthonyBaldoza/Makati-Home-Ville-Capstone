@@ -35,6 +35,26 @@
 
         <section class="panel">
             <div class="panel-head">
+                <h2>Upcoming events</h2>
+                <span class="panel-links"><a href="{{ route('community-events.index') }}">View calendar</a></span>
+            </div>
+            <ul class="feed">
+                @forelse ($upcomingEvents as $event)
+                    <li>
+                        <time datetime="{{ $event->start_at->toDateString() }}">{{ $event->start_at->format('M d') }}</time>
+                        <div>
+                            <h3><a href="{{ route('community-events.index') }}">{{ $event->title }}</a></h3>
+                            <p>{{ $event->start_at->format('g:i A') }}@if ($event->location), {{ $event->location }}@endif</p>
+                        </div>
+                    </li>
+                @empty
+                    <li><p>Wala pang naka-schedule na event.</p></li>
+                @endforelse
+            </ul>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
                 <h2>File a complaint</h2>
             </div>
             <form method="POST" action="{{ route('complaints.store') }}">

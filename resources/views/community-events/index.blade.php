@@ -172,6 +172,10 @@ const calendar = new FullCalendar.Calendar($('calendar'), {
 });
 calendar.render();
 
+// Pick up events added by someone else without needing a manual page refresh
+setInterval(() => { if (!document.hidden) calendar.refetchEvents(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) calendar.refetchEvents(); });
+
 $('btnClose').onclick = closeModal;
 if (CAN_MANAGE) {
   $('btnAdd').onclick = () => openModal({});

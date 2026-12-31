@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CommunityEvent;
+use App\Models\User;
+use App\Notifications\CommunityEventPosted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 
 class CommunityEventController extends Controller
@@ -78,9 +81,17 @@ class CommunityEventController extends Controller
         $data = $request->validate($this->rules());
         $this->assertNoOverlap($data);
 
-       $data['created_by'] = $request->user()->id;
+        $data['created_by'] = $request->user()->id;
 
-        return CommunityEvent::create($data);
+        $event = CommunityEvent::create($data);
+
+        // Tell everyone else (residents, staff, other admins) that a new event was posted
+        Notification::send(
+            User::where('id', '!=', $request->user()->id)->get(),
+            new CommunityEventPosted($event)
+        );
+
+        return $event;
     }
 
     // EDIT: HOA Admin / Facility Staff lang
